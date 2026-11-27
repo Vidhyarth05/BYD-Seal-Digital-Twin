@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BYD Seal AWD · Digital Twin (Team T23)</title>
+<style>
+:root{--dk:#0b3b40;--teal:#14746f;--teal2:#5fb3a3;--amber:#f2a541;--red:#c8553d;--grey:#6b7f83;--bg:#eef5f4;--card:#fff;--ink:#1b2b2f;}
+*{box-sizing:border-box}
+body{margin:0;font-family:Calibri,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+header{background:var(--dk);color:#fff;padding:12px 22px;display:flex;flex-wrap:wrap;align-items:center;gap:18px}
+header h1{font:700 22px Cambria,Georgia,serif;margin:0}
+header small{color:#a9cfc9;display:block;font-size:13px;margin-top:2px}
+.tabs{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.tab{background:#164f55;color:#d6ece8;border:0;padding:9px 16px;border-radius:8px;font:600 15px inherit;cursor:pointer}
+.tab.on{background:var(--amber);color:#2a1d00}
+main{padding:16px 22px;display:grid;grid-template-columns:320px 1fr;gap:16px;max-width:1700px;margin:auto}
+@media(max-width:1100px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:12px;padding:14px 16px;box-shadow:0 1px 3px rgba(11,59,64,.12)}
+.card h2{font:700 16px Cambria,Georgia,serif;margin:0 0 8px;color:var(--dk)}
+.card h3{font:700 13px inherit;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin:12px 0 4px}
+label{display:block;font-size:13.5px;margin:9px 0 2px;color:#33484c}
+label b{float:right;color:var(--dk)}
+input[type=range]{width:100%;accent-color:var(--teal)}
+select{width:100%;padding:6px;border:1px solid #b9cfcb;border-radius:6px;font:inherit;background:#fff}
+.btn{background:var(--teal);color:#fff;border:0;padding:9px 14px;border-radius:8px;font:600 14px inherit;cursor:pointer;margin:4px 4px 0 0}
+.btn.alt{background:#fff;color:var(--teal);border:1.5px solid var(--teal)}
+.btn.amb{background:var(--amber);color:#2a1d00}
+.note{font-size:12.5px;color:var(--grey);margin-top:4px}
+.scen{display:flex;flex-wrap:wrap;gap:6px}
+.scen .btn{margin:0;padding:6px 10px;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--bg);border-radius:10px;padding:8px 10px}
+.kpi span{display:block;font-size:12px;color:var(--grey);text-transform:uppercase;letter-spacing:.04em}
+.kpi b{font:700 24px Cambria,Georgia,serif;color:var(--dk)}
+.kpi i{font-style:normal;font-size:13px;color:var(--grey);margin-left:3px}
+.kpi small{display:block;font-size:12px;color:var(--grey)}
+.warn{color:var(--red)!important}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;margin-top:16px}
+canvas{width:100%;height:230px;display:block}
+.right>.card{margin-bottom:16px}
+#flow{width:100%;height:auto}
+.explain{font-size:16px;line-height:1.5}
+.explain b{color:var(--teal)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px;font-weight:600}
+td{padding:5px 8px;border-bottom:1px solid #dbe8e5}
+tr:nth-child(even) td{background:#f4f9f8}
+.ok{color:#1e8a4c;font-weight:700}
+details{margin-top:8px} summary{cursor:pointer;font-weight:700;color:var(--teal)}
+.eq{font-family:Consolas,monospace;background:#f1f7f6;padding:3px 6px;border-radius:4px;font-size:13px}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.mini{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}
+.mini h4{margin:0 0 4px;color:var(--dk);font:700 15px Cambria,Georgia,serif}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--grey);margin-top:2px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.pipe{stroke-dasharray:8 16;animation:flow 1s linear infinite}
+footer{padding:14px 22px 30px;color:var(--grey);font-size:13px;max-width:1700px;margin:auto}
+
+.grp{font:700 19px Cambria,Georgia,serif;color:var(--dk);margin:22px 2px 8px;border-bottom:2px solid var(--teal2);padding-bottom:3px}
+.chg{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+.chg canvas{height:215px}
+.pill{display:inline-block;background:var(--amber);color:#2a1d00;border-radius:20px;padding:2px 10px;font-size:12.5px;font-weight:700;margin-left:8px}
+.pill.ok{background:#cfe9dc;color:#14633a}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.big .kpi{background:#e3f1ee}
+.big .kpi b{font-size:30px}
+td.n,th.n{text-align:right}
+
+.scenecard{padding:0;overflow:hidden;background:#0b3b40;position:relative}
+#scene{width:100%;height:520px;display:block}
+.scbar{position:absolute;right:12px;bottom:10px;display:flex;gap:6px}
+.scbar button{background:rgba(11,59,64,.75);color:#e8f6f3;border:1px solid #5fb3a3;border-radius:8px;padding:5px 10px;font:600 12.5px inherit;cursor:pointer}
+.scbar button.on{background:#f2a541;color:#2a1d00;border-color:#f2a541}
+.gtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.gtab{background:#e3f1ee;color:var(--dk);border:0;padding:8px 14px;border-radius:8px;font:700 14px inherit;cursor:pointer}
+.gtab.on{background:var(--teal);color:#fff}
+.gp{display:none}.gp.on{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+.gp>.span{grid-column:1/-1}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>BYD Seal AWD · Digital Twin</h1><small>Team T23 · 23EEE361 Systems Engineering for EVs · built from our Unit 1, 2 and 3 workbooks <span id="badge" class="pill ok">workbook-exact</span></small></div>
+  <div class="tabs">
+    <button class="tab on" data-mode="live">Set conditions</button>
+    <button class="tab" data-mode="cycle">Drive cycle</button>
+    <button class="tab" data-mode="free">Free drive</button>
+    <button class="tab" data-mode="charge">Fast charge</button>
+  </div>
+</header>
+<main>
+<aside>
+  <div class="card"><h2>Quick scenarios</h2><div class="scen" id="scen"></div></div>
+  <div class="card" style="margin-top:16px">
+    <h2>Run</h2>
+    <button class="btn" id="bPlay">Start</button><button class="btn alt" id="bReset">Reset</button><button class="btn amb" id="bInstant">Run whole cycle now</button>
+    <label>Simulation speed <b id="vSpd">5×</b></label><input type="range" id="sSpd" min="0" max="5" step="1" value="2">
+    <div id="modeBox"></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>Driving conditions <span class="note">(change them while it runs)</span></h2>
+    <label>Road grade <b id="vGrade">0 %</b></label><input type="range" id="sGrade" min="-15" max="20" step="1" value="0">
+    <label>Headwind <b id="vWind">0 m/s</b></label><input type="range" id="sWind" min="-10" max="25" step="1" value="0">
+    <label>Payload (extra mass) <b id="vPay">0 kg</b></label><input type="range" id="sPay" min="0" max="500" step="25" value="0">
+    <label>Auxiliary load (A/C, lights, ECUs) <b id="vAux">500 W</b></label><input type="range" id="sAux" min="0" max="4000" step="100" value="500">
+    <label>Regenerative braking fraction R <b id="vR">0.60</b></label><input type="range" id="sR" min="0" max="1" step="0.05" value="0.6">
+    <label>Start state of charge <b id="vSoc">90 %</b></label><input type="range" id="sSoc" min="10" max="100" step="5" value="90">
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>Model options</h2>
+    <button class="btn alt" id="bExact" style="width:100%;margin:0 0 6px">Match workbooks exactly</button>
+    <label>Battery pack</label>
+    <select id="oPack"><option value="0">550 V, 172S1P (as built, Unit 2)</option><option value="1">800 V what-if (250S, extrapolated)</option></select>
+    <label>Inverter loss model</label>
+    <select id="oInv"><option value="1">Unit 3: SiC datasheet loss model</option><option value="0">Unit 1: flat 97 % efficiency</option></select>
+    <label>Pack voltage model</label>
+    <select id="oV"><option value="1">LFP open-circuit curve + internal resistance</option><option value="0">Fixed nominal voltage (as in workbooks)</option></select>
+    <label>Motor limit when accelerating</label>
+    <select id="oLim"><option value="1">Published: 670 N·m and 390 kW</option><option value="0">Our model envelope (778 N·m, 489 kW)</option></select>
+    <p class="note">Extended options (800 V, voltage curve, grip limit) are not workbook results. "Match workbooks exactly" switches them off, and the numbers then equal the workbooks (see validation).</p>
+  </div>
+</aside>
+
+<section class="right">
+  <div class="card scenecard"><canvas id="scene"></canvas><div class="scbar"><button id="bX" class="on">X-ray</button><button id="bN">Night</button></div>
+<div style="background:#0b3b40;color:#cfe8e5;font-size:13px;padding:7px 14px;display:flex;gap:18px;flex-wrap:wrap"><span><b style="color:#7ff5c9">●</b> mint flow: battery to motors</span><span><b style="color:#4fc3ff">●</b> blue flow and wheel ring: regeneration</span><span><b style="color:#ffd166">●</b> yellow flow: charging</span><span><b style="color:#ff8c28">●</b> orange hub: friction brakes</span><span><b style="color:#ff5a46">●</b> red tail light: braking</span><span><b style="color:#ff6a3d">●</b> red glow in pack: heating</span><span>Road tilt is exaggerated 1.5×</span></div></div>
+  <div class="card" style="margin-top:16px"><h2>What is happening, in plain words</h2><div class="explain" id="explain">Press Start.</div></div>
+  <div class="card" style="margin-top:16px"><h2>Expected range and regeneration</h2><div class="big" id="big"></div><p class="note" id="rngNote"></p></div>
+  <div class="card" style="margin-top:16px"><h2>Right now</h2><div class="kpis" id="kpis"></div></div>
+  <div class="card" style="margin-top:16px"><h2>Detailed graphs</h2><div id="gtabs" class="gtabs"></div><div id="charts"></div></div>
+  <div style="display:none" id="flowHold">  <div class="card span" id="flowCard" data-m="live cycle free charge">
+    <h2>Powertrain flow <span style="font-weight:400;color:var(--grey);font-size:13px">· live energy path, battery to road</span></h2>
+    <svg id="flow" viewBox="0 0 1040 250" xmlns="http://www.w3.org/2000/svg" font-family="Calibri,sans-serif"><g id="nodes"></g></svg>
+    <div class="legend"><span><i style="background:#14746f"></i>power flow (arrows reverse in regeneration)</span><span><i style="background:#c8553d"></i>losses at each stage</span><span><i style="background:#f2a541"></i>friction brakes</span></div>
+  </div>
+</div>
+
+
+  <div class="grp" data-m="live cycle free">Energy accounting (whole run so far)</div>
+  <div class="card" data-m="live cycle free"><table id="acct"><thead><tr><th>Where the energy went</th><th class="n">Wh</th><th class="n">% of battery energy used</th></tr></thead><tbody></tbody></table>
+    <p class="note">Battery net = wheel traction + losses + auxiliaries − recovered braking energy. The rows add up exactly (checked on every update).</p></div>
+
+  <div class="card" style="margin-top:16px" data-m="cycle">
+    <h2>Run history <span style="font-weight:400;color:var(--grey);font-size:13px">· press "Run whole cycle now" under different conditions and compare</span></h2>
+    <div style="overflow:auto"><table id="hist"><thead><tr><th>#</th><th>Profile</th><th>Conditions</th><th>Wh/km</th><th>Range km</th><th>Regen recovered</th><th>Range without regen</th><th>Peak current</th><th>Heat rise</th><th>In envelope</th></tr></thead><tbody></tbody></table></div>
+    <button class="btn alt" id="bClear">Clear history</button>
+  </div>
+
+  <div class="grp">Vehicle data sheet and published figures</div>
+  <div class="card"><div class="cards3" id="sheet"></div>
+    <h3>Twin vs published</h3><table id="pub"><thead><tr><th>Quantity</th><th class="n">Published / workbook</th><th class="n">Twin</th><th>Comment</th></tr></thead><tbody></tbody></table></div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>Validation: does the twin match our workbooks?</h2>
+    <table id="val"><thead><tr><th>Quantity</th><th class="n">Workbook</th><th class="n">Twin</th><th></th></tr></thead><tbody></tbody></table>
+    <p class="note">Computed in your browser when the page loads, with the workbook settings, independent of the sliders.</p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>How the model works</h2>
+    <div class="cards3">
+      <div class="mini"><h4>1 · Vehicle (Unit 1)</h4>Force at the wheels: <span class="eq">F = ½ρ·Cd·A·v² + μ·m·g·cosθ + m·g·sinθ + m·a</span>. Wheel power <span class="eq">P = F·v</span>. Mass 2335 kg, Cd 0.219, A 2.35 m², μ 0.01, wheel radius 0.347 m, gear ratio 10.81. Negative F means the car must be braked.</div>
+      <div class="mini"><h4>2 · Regenerative braking (Unit 1)</h4>When F is negative, the fraction R = 0.6 of the braking power is sent back through gear (0.97), motor (0.95) and inverter. The rest goes to the friction brakes. That is why only about half the braking energy returns to the battery. On a long descent F stays negative, so the car regenerates continuously.</div>
+      <div class="mini"><h4>3 · Inverter (Unit 3)</h4>Three Infineon FS03MR12A6MA1B SiC modules per phase. Loss = conduction <span class="eq">b·Î²</span> + switching <span class="eq">c·Î</span>, with Î from torque and the switching part scaled by DC voltage. Efficiency drops at light load because switching dominates.</div>
+      <div class="mini"><h4>4 · Motor envelope (Unit 3)</h4>d-q model of a similar IPM motor scaled to five machines. For each speed we sweep the current angle and take the largest torque allowed by the current limit (1178 A) and the voltage limit V<sub>dc</sub>/√3. Above base speed (about 5200 rpm) flux weakening reduces torque; the limit is 16 000 rpm.</div>
+      <div class="mini"><h4>5 · Battery (Unit 2)</h4>172 cells in series, 138 Ah reference cell. Power gives current <span class="eq">I = (V<sub>oc</sub> − √(V<sub>oc</sub>² − 4RP)) / 2R</span> with R = 0.0685 Ω. SoC by Coulomb counting, heat <span class="eq">I²R</span>, temperature rise with no cooling (upper bound, 452 kg, 1100 J/kg·K).</div>
+      <div class="mini"><h4>6 · Range</h4>Range = usable energy (82.5 kWh) ÷ consumption (Wh/km), as in Unit 1. The "range versus speed" chart solves the steady cruise at every speed under the present grade, wind, payload and auxiliary load. Remaining range scales the same figure by the present SoC.</div>
+      <div class="mini"><h4>7 · What is not in the model</h4>Battery cooling and temperature effects, cell ageing, real charger taper, tyre slip beyond a 0.8 g limit, and the Seal's own motor and inverter data (BYD does not publish them, so similar published parts are used, as stated in the workbooks).</div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>Model source: Team T23 workbooks (Unit 1 vehicle, Unit 2 battery, Unit 3 drive). Speed trace: Modified Indian Driving Cycle (MoRTH/CMVR/TAP-115/116). Educational model, not a certified simulation.</footer>
+<script>
+/* Seal Digital Twin: simulation core. All parameters come from the T23 workbooks (Units 1 to 3). */
+(function(root){
+const PAR = {
+  // Unit 1: vehicle
+  m:2335, Cd:0.219, A:2.35, mu:0.01, rho:1.2, g:9.81, r:0.34705, G:10.81,
+  eT:0.97, eM:0.95, ePC:0.97, R:0.6, aux:500, nmax:16000, Tpub:670, Ppub:390,
+  // Unit 2: pack (172S1P, 138 Ah reference cell)
+  Ns0:172, Ah0:138, Rpack0:0.068509585113433, Vnom0:550.4, cellMass:452.4, cp:1100, Eusable:82.5,
+  // Unit 3: motor (Brusa HS SM16.17.12-C01 scaled to N = 5 machines) and inverter (3 x FS03MR12A6MA1B)
+  p:3, psi:0.066, Ld:0.00037/5, Lq:0.0012/5, Imax:1177.78512,
+  lossB:0.002275, lossC:1.88643224   // W/A^2 and W/A at 550.4 V (Activity 13); switching part scales with Vdc
+};
+// Typical LFP open-circuit curve (illustrative, NOT from the workbook)
+const OCV = [[0,2.80],[0.02,3.00],[0.05,3.12],[0.10,3.20],[0.20,3.24],[0.30,3.26],[0.40,3.28],[0.50,3.30],[0.60,3.31],[0.70,3.32],[0.80,3.34],[0.90,3.38],[0.95,3.45],[1,3.60]];
+function ocv(soc){ soc=Math.min(1,Math.max(0,soc)); for(let i=1;i<OCV.length;i++){ if(soc<=OCV[i][0]){ const a=OCV[i-1],b=OCV[i]; return a[1]+(b[1]-a[1])*(soc-a[0])/(b[0]-a[0]); } } return OCV[OCV.length-1][1]; }
+
+function packOf(cfg){ // pack for 550 V (as built) or 800 V what-if (same energy, series count scaled)
+  const k = cfg.pack800 ? 800/PAR.Vnom0 : 1;
+  const Ns = Math.round(PAR.Ns0*k);
+  return { Ns, Vnom: PAR.Vnom0*k, R: PAR.Rpack0*k*k, Ah: PAR.Ah0*PAR.Ns0/Ns, k };
+}
+
+// d-q torque envelope: sweep current angle beta, largest current allowed by voltage limit and I_max (Activity 15)
+function envTorque(n, Vdc){
+  const Vm = Vdc/Math.sqrt(3), p=PAR.p, psi=PAR.psi, Ld=PAR.Ld, Lq=PAR.Lq, Imax=PAR.Imax;
+  const w = n*2*Math.PI/60*p; let best=0;
+  for(let b=0;b<=90;b+=2){
+    const s=Math.sin(b*Math.PI/180), c=Math.cos(b*Math.PI/180); let I;
+    if(n<=0){ I=Imax; }
+    else{
+      const A=Ld*Ld*s*s+Lq*Lq*c*c, B=-2*psi*Ld*s, C=psi*psi-(Vm/w)*(Vm/w), disc=B*B-4*A*C;
+      if(disc<0) continue;
+      I=Math.min(Imax,(-B+Math.sqrt(disc))/(2*A));
+      if(I<=0) continue;
+    }
+    const id=-I*s, iq=I*c, T=1.5*p*(psi*iq+(Ld-Lq)*id*iq);
+    if(T>best) best=T;
+  }
+  return best;
+}
+const rpmOf = (v)=> v/(2*Math.PI*PAR.r)*60*PAR.G;
+const mass = (cfg)=> PAR.m + (cfg.payload||0);
+
+function resist(v, cfg){
+  const th=Math.atan((cfg.grade||0)/100), vr=v+(cfg.wind||0), m=mass(cfg);
+  const aero=0.5*PAR.rho*PAR.Cd*PAR.A*vr*Math.abs(vr);
+  const roll=v>0.001? PAR.mu*m*PAR.g*Math.cos(th):0;
+  const grade=m*PAR.g*Math.sin(th);
+  return {aero,roll,grade,total:aero+roll+grade};
+}
+
+// Wheel force Fw (N, + traction, - braking) at ground speed v -> electrical power and loss breakdown
+function powertrain(Fw, v, cfg, st){
+  const pk=packOf(cfg), n=rpmOf(v), Pw=Fw*v;
+  const out={n, Fw, Pw, T:0, lossT:0, lossM:0, lossI:0, Paux:cfg.aux, Pbat:0};
+  let Pelec;
+  if(Fw>=0){
+    out.T = Fw*PAR.r/(PAR.G*PAR.eT);
+    const Pshaft=Pw/PAR.eT, Pe=Pshaft/PAR.eM;
+    out.lossT=Pshaft-Pw; out.lossM=Pe-Pshaft; Pelec=Pe;
+  }else{
+    out.T = Fw*PAR.r*PAR.eT/PAR.G;
+    const Prec=Pw*cfg.R;                 // recovered share of the braking power (negative)
+    const Pshaft=Prec*PAR.eT, Pe=Pshaft*PAR.eM;
+    out.lossT=Prec-Pshaft; out.lossM=Pshaft-Pe; Pelec=Pe;
+    out.Pfric = Pw - Prec;               // dissipated in the friction brakes (negative)
+  }
+  if(cfg.invModel){
+    const Ihat=Math.abs(out.T)/(1.5*PAR.p*PAR.psi);
+    out.Ihat=Ihat;
+    out.lossI = Ihat>0 ? PAR.lossC*(pk.Vnom/PAR.Vnom0)*Ihat + PAR.lossB*Ihat*Ihat : 0;   // switching ~ Vdc
+    out.Pdc = Pelec + out.lossI;
+  }else{
+    out.Pdc = Fw>=0 ? Pelec/PAR.ePC : Pelec*PAR.ePC;
+    out.lossI = Math.abs(out.Pdc-Pelec);
+  }
+  out.Pbat = out.Pdc + cfg.aux;
+  return out;
+}
+
+// Battery: power -> current, voltage, heat; updates SoC and temperature
+function battery(Pbat, soc, cfg){
+  const pk=packOf(cfg); let V, I, ok=true;
+  if(cfg.realV){
+    const Voc=pk.Ns*ocv(soc), disc=Voc*Voc-4*pk.R*Pbat;
+    if(disc<0){ ok=false; I=Voc/(2*pk.R); } else I=(Voc-Math.sqrt(disc))/(2*pk.R);
+    V=Voc-I*pk.R;
+  }else{ V=pk.Vnom; I=Pbat/V; }
+  return {V, I, Pheat:I*I*pk.R, ok, Crate:Math.abs(I)/pk.Ah, Vcell:V/pk.Ns};
+}
+
+// Replay a speed profile (km/h per second), exactly as the Unit 1 / Unit 3 workbooks do
+function runProfile(vk, cfg, opt){
+  opt=opt||{}; const rec=opt.record; const N=vk.length;
+  const acc=newAcc();
+  let soc=cfg.soc0, T=cfg.T0||25, Ebat=0, dist=0, Ewheel_pos=0, Elossinv=0, Eheat=0, peakI=0, peakT=0, inside=0, maxrpm=0;
+  const out={t:[],v:[],Pw:[],Pbat:[],I:[],soc:[],temp:[],T:[],Tenv:[],V:[],Ploss:[]};
+  let vprev=vk[0]/3.6;
+  for(let i=0;i<N;i++){
+    const v=vk[i]/3.6, a=i? v-vprev:0, m=mass(cfg);
+    const Fw = resist(v,cfg).total + m*a;
+    const pt = powertrain(Fw, v, cfg), pk=packOf(cfg);
+    const b = battery(pt.Pbat, soc, cfg);
+    soc -= b.I/(3600*pk.Ah); T += b.Pheat/(PAR.cellMass*PAR.cp);
+    accAdd(acc,pt,1); Ebat += pt.Pbat/3600; Elossinv += pt.lossI/3600; Eheat+=b.Pheat/3600;
+    if(i) dist += (v+vprev)/2; if(Fw>0) Ewheel_pos+=Fw*v/3600;
+    peakI=Math.max(peakI,Math.abs(b.I)); peakT=Math.max(peakT,Math.abs(pt.T)); maxrpm=Math.max(maxrpm,pt.n);
+    const te=envTorque(pt.n,b.V); if(Math.abs(pt.T)<=te+0.001) inside++;
+    if(rec){ out.t.push(i); out.v.push(vk[i]); out.Pw.push(pt.Pw/1000); out.Pbat.push(pt.Pbat/1000); out.I.push(b.I); out.soc.push(soc*100); out.temp.push(T); out.T.push(pt.T); out.Tenv.push(te); out.V.push(b.V); out.Ploss.push((pt.lossT+pt.lossM+pt.lossI)/1000); }
+    vprev=v;
+  }
+  const km=dist/1000, whkm=km>0? Ebat/km:0;
+  return {Ebat, km, whkm, range: whkm>0? PAR.Eusable*1000/whkm:0, soc, dT:T-(cfg.T0||25), Elossinv, Eheat, peakI, peakT, inside:inside/N, maxrpm, Ewheel_pos, acc, series:out};
+}
+
+// Maximum wheel traction force: motor envelope (or published limit), tyre grip 0.8 g, rpm-limit taper
+function fmaxAt(v,Vdc,cfg){
+  const n=rpmOf(v);
+  let F=Math.min(envTorque(n,Vdc)*PAR.G*PAR.eT/PAR.r,0.8*mass(cfg)*PAR.g)*Math.max(0,Math.min(1,(PAR.nmax-n)/300));
+  if(cfg.pubLimit&&F>0){F=Math.min(F,PAR.Tpub*PAR.G*PAR.eT/PAR.r);if(v>0.5)F=Math.min(F,PAR.Ppub*1000/v);}
+  return F;
+}
+// Steady cruise at vk km/h under cfg (grade, wind, payload, aux, regen): consumption and range
+function steady(vk,cfg,soc){
+  const v=vk/3.6,pk=packOf(cfg),res=resist(v,cfg),Fw=res.total,pt=powertrain(Fw,v,cfg);
+  const b=battery(pt.Pbat,soc==null?0.5:soc,cfg),fm=fmaxAt(v,b.V,cfg);
+  const wh=vk>0?pt.Pbat/vk:NaN;
+  return {Fw,pt,b,ok:Fw<=fm+1e-6&&pt.n<=PAR.nmax,whkm:wh,range:wh>0?PAR.Eusable*1000/wh:Infinity,Fmax:fm};
+}
+// 0-100 km/h with the motor limits of cfg, constant DC voltage
+function accel0to100(cfg){
+  const pk=packOf(cfg),dt=0.01;let v=0,t=0;
+  while(v<100/3.6&&t<30){const F=fmaxAt(v,pk.Vnom,cfg),a=(F-resist(v,cfg).total)/mass(cfg);v+=a*dt;t+=dt;}
+  return t;
+}
+// Energy accounting (Wh) for a whole run; all pieces are sums of power x dt
+function newAcc(){return{Wtrac:0,Wbrake:0,Wrec:0,Efric:0,Lgear:0,Lmotor:0,Linv:0,Aux:0,Ebat:0,Erec:0,Edis:0};}
+function accAdd(a,pt,dt){
+  const k=dt/3600;
+  if(pt.Pw>=0)a.Wtrac+=pt.Pw*k; else {a.Wbrake+=-pt.Pw*k;a.Wrec+=-pt.Pw*(pt.Pfric!=null?(1-(pt.Pfric/pt.Pw)):0)*k;a.Efric+=(pt.Pfric!=null?-pt.Pfric:0)*k;}
+  a.Lgear+=Math.abs(pt.lossT)*k;a.Lmotor+=Math.abs(pt.lossM)*k;a.Linv+=pt.lossI*k;a.Aux+=pt.Paux*k;a.Ebat+=pt.Pbat*k;
+  if(pt.Pdc<0)a.Erec+=-pt.Pdc*k; else a.Edis+=pt.Pdc*k;
+}
+const api={PAR,ocv,packOf,envTorque,rpmOf,mass,resist,powertrain,battery,runProfile,fmaxAt,steady,accel0to100,newAcc,accAdd};
+if(typeof module!=='undefined') module.exports=api; else root.Twin=api;
+})(this);
+
+</script>
+<script>
+const MIDC = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3.75, 7.5, 11.25, 15, 15, 15, 15, 15, 15, 15, 15, 15, 12.5, 10, 6.667, 3.333, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 6, 9, 12, 15, 15, 15, 18.4, 21.8, 25.2, 28.6, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 29.25, 26.5, 23.75, 21, 18.25, 15.5, 12.75, 10, 6.667, 3.333, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 6, 9, 12, 15, 15, 15, 17.222, 19.444, 21.667, 23.889, 26.111, 28.333, 30.556, 32.778, 35, 35, 35, 36.875, 38.75, 40.625, 42.5, 44.375, 46.25, 48.125, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 48.125, 46.25, 44.375, 42.5, 40.625, 38.75, 36.875, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 33.5, 32, 28.857, 25.714, 22.571, 19.429, 16.286, 13.143, 10, 6.667, 3.333, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3.75, 7.5, 11.25, 15, 15, 15, 15, 15, 15, 15, 15, 15, 12.5, 10, 6.667, 3.333, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 6, 9, 12, 15, 15, 15, 18.4, 21.8, 25.2, 28.6, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 29.25, 26.5, 23.75, 21, 18.25, 15.5, 12.75, 10, 6.667, 3.333, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 6, 9, 12, 15, 15, 15, 17.222, 19.444, 21.667, 23.889, 26.111, 28.333, 30.556, 32.778, 35, 35, 35, 36.875, 38.75, 40.625, 42.5, 44.375, 46.25, 48.125, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 48.125, 46.25, 44.375, 42.5, 40.625, 38.75, 36.875, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 33.5, 32, 28.857, 25.714, 22.571, 19.429, 16.286, 13.143, 10, 6.667, 3.333, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3.75, 7.5, 11.25, 15, 15, 15, 15, 15, 15, 15, 15, 15, 12.5, 10, 6.667, 3.333, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 6, 9, 12, 15, 15, 15, 18.4, 21.8, 25.2, 28.6, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 29.25, 26.5, 23.75, 21, 18.25, 15.5, 12.75, 10, 6.667, 3.333, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 6, 9, 12, 15, 15, 15, 17.222, 19.444, 21.667, 23.889, 26.111, 28.333, 30.556, 32.778, 35, 35, 35, 36.875, 38.75, 40.625, 42.5, 44.375, 46.25, 48.125, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 48.125, 46.25, 44.375, 42.5, 40.625, 38.75, 36.875, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 33.5, 32, 28.857, 25.714, 22.571, 19.429, 16.286, 13.143, 10, 6.667, 3.333, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3.75, 7.5, 11.25, 15, 15, 15, 15, 15, 15, 15, 15, 15, 12.5, 10, 6.667, 3.333, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 6, 9, 12, 15, 15, 15, 18.4, 21.8, 25.2, 28.6, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 29.25, 26.5, 23.75, 21, 18.25, 15.5, 12.75, 10, 6.667, 3.333, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 6, 9, 12, 15, 15, 15, 17.222, 19.444, 21.667, 23.889, 26.111, 28.333, 30.556, 32.778, 35, 35, 35, 36.875, 38.75, 40.625, 42.5, 44.375, 46.25, 48.125, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 48.125, 46.25, 44.375, 42.5, 40.625, 38.75, 36.875, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 33.5, 32, 28.857, 25.714, 22.571, 19.429, 16.286, 13.143, 10, 6.667, 3.333, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 6, 9, 12, 15, 15, 15, 17.222, 19.444, 21.667, 23.889, 26.111, 28.333, 30.556, 32.778, 35, 35, 35, 36.875, 38.75, 40.625, 42.5, 44.375, 46.25, 48.125, 50, 50, 50, 51.538, 53.077, 54.615, 56.154, 57.692, 59.231, 60.769, 62.308, 63.846, 65.385, 66.923, 68.462, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 67.5, 65, 62.5, 60, 57.5, 55, 52.5, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 51.538, 53.077, 54.615, 56.154, 57.692, 59.231, 60.769, 62.308, 63.846, 65.385, 66.923, 68.462, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70.833, 71.667, 72.5, 73.333, 74.167, 75, 75.833, 76.667, 77.5, 78.333, 79.167, 80, 80.833, 81.667, 82.5, 83.333, 84.167, 85, 85.833, 86.667, 87.5, 88.333, 89.167, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 87.5, 85, 82.5, 80, 76.25, 72.5, 68.75, 65, 61.25, 57.5, 53.75, 50, 45, 40, 35, 30, 25, 20, 15, 10, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+window.onerror=function(m,s,l){var d=document.createElement('pre');d.id='jserr';d.textContent='JS ERROR: '+m+' @'+l;document.body.appendChild(d)};
+const {PAR,envTorque,rpmOf,mass,resist,powertrain,battery,runProfile,packOf,fmaxAt,steady,accel0to100,newAcc,accAdd} = Twin;
+const $=id=>document.getElementById(id);
+const C={dk:'#0b3b40',teal:'#14746f',teal2:'#5fb3a3',amber:'#f2a541',red:'#c8553d',grey:'#6b7f83',blue:'#3b6ea5'};
+
+/* ---------- profiles ---------- */
+function ramp(from,to,rate){const a=[];let v=from;const step=rate*3.6;while(Math.abs(to-v)>step){v+=Math.sign(to-v)*step;a.push(v)}a.push(to);return a}
+function steadyP(vt,hold){return [0,0,0].concat(ramp(0,vt,1.2),Array(hold).fill(vt),ramp(vt,0,1.5),[0,0])}
+function stopgo(){let a=[0,0,0,0,0];for(let k=0;k<14;k++){a=a.concat(ramp(0,50,1.1),Array(20).fill(50),ramp(50,0,1.4),Array(12).fill(0))}return a}
+const PROFILES={midc:{name:'MIDC (Indian cycle)',v:MIDC},stopgo:{name:'Stop-and-go city',v:stopgo()},s80:{name:'Steady 80 km/h',v:steadyP(80,420)},h120:{name:'Highway 120 km/h',v:steadyP(120,420)}};
+
+/* ---------- state ---------- */
+const S={mode:'live',running:false,speedIdx:2,speeds:[1,2,5,10,30,100],
+  cfg:{payload:0,grade:0,wind:0,aux:500,R:0.6,pack800:false,invModel:true,realV:true,soc0:0.9,T0:25,pubLimit:true},
+  profile:'midc',ctrl:{thr:0,brk:0,cruise:false,tgt:60,ki:0},live:{vset:60,aacc:1.5,adec:1.5},chg:{P:150,target:80},
+  keys:{up:false,dn:false},hist:[],accum:0,win:150};
+const SPEEDS=['1×','2×','5×','10×','30×','100×'];
+const KEYS=['t','v','tgt','n','T','Te','Pw','Pb','Pl','V','Vc','I','soc','dT','Li','eff','Prec','Pfr','Erec','Rfull','Rrem','whkm','Ph'];
+let lastRec=-1;
+
+function resetSim(){
+  const c=S.cfg;
+  S.Echg=0;S.t=0;S.v=0;S.vprev=0;S.soc=c.soc0;S.temp=c.T0;S.dist=0;S.acc=newAcc();S.peakI=0;S.t100=null;S.accum=0;S.ctrl.ki=0;S.launch=null;
+  S.H={};KEYS.forEach(k=>S.H[k]=[]);S.trail=[];S.done=false;S.V=packOf(c).Vnom;S.rng=null;S.noregen=null;
+  if(S.mode==='cycle'){
+    const pr=PROFILES[S.profile].v,rr=runProfile(pr,c,{record:true}),se=rr.series,mm=a=>[Math.min(...a),Math.max(...a)];
+    S.rng={v:mm(se.v),P:mm(se.Pbat.concat(se.Pw)),I:mm(se.I),soc:mm(se.soc),V:mm(se.V),T:mm(se.T.concat(se.Tenv)),dT:[0,Math.max(rr.dT,0.01)],n:[0,Math.max(...se.v)/3.6/(2*Math.PI*PAR.r)*60*PAR.G]};
+    S.noregen=runProfile(pr,{...c,R:0});S.withregen=rr;
+  }
+  S.cur=compute(0,0);lastRec=-1;record();render();
+}
+function compute(Fw,v,extra){
+  const c=S.cfg,pt=powertrain(Fw,v,c),b=battery(pt.Pbat,S.soc,c),te=envTorque(pt.n,b.V);
+  return Object.assign({pt,b,te,v,res:resist(v,c)},extra||{});
+}
+function applyStep(cur,dt){
+  const pk=packOf(S.cfg);
+  S.soc-=cur.b.I*dt/(3600*pk.Ah);S.temp+=cur.b.Pheat*dt/(PAR.cellMass*PAR.cp);
+  accAdd(S.acc,cur.pt,dt);S.peakI=Math.max(S.peakI,Math.abs(cur.b.I));S.V=cur.b.V;
+}
+function stepCycle(){
+  const prof=PROFILES[S.profile].v,i=Math.floor(S.t);
+  if(i>=prof.length){S.done=true;S.running=false;return}
+  const v=prof[i]/3.6,a=i?v-S.vprev:0,m=mass(S.cfg),res=resist(v,S.cfg);
+  const cur=compute(res.total+m*a,v,{a,tgt:prof[i],inertia:m*a});
+  applyStep(cur,1);if(i)S.dist+=(v+S.vprev)/2;
+  S.vprev=v;S.v=v;S.cur=cur;S.t=i+1;record();
+}
+function stepLive(dt){  // follow a speed set-point: same force balance as the workbooks
+  const c=S.cfg,m=mass(c),v=S.v,res=resist(v,c),L=S.live;
+  const vs=L.vset/3.6;let ad=Math.max(-L.adec,Math.min(L.aacc,1.2*(vs-v)));
+  let Fw=res.total+m*ad;
+  const fm=fmaxAt(v,S.V,c);if(Fw>fm){Fw=fm}
+  let a=(Fw-res.total)/m;
+  if(v<=0.001&&a<=0){a=0;Fw=0}
+  const vn=Math.max(0,v+a*dt);
+  const cur=compute(Fw,v,{a,tgt:L.vset,inertia:m*a,Fmax:fm});
+  applyStep(cur,dt);S.dist+=(v+vn)/2*dt;S.v=vn;S.cur=cur;S.t+=dt;
+  if(S.soc<=0||cur.b.Vcell<2.6&&cur.b.I>0){S.running=false;S.done=true}
+}
+function stepFree(dt){
+  const c=S.cfg,m=mass(c),v=S.v,res=resist(v,c),Fmax=fmaxAt(v,S.V,c);
+  let thr=S.ctrl.thr,brk=S.ctrl.brk;
+  if(S.ctrl.cruise){const e=S.ctrl.tgt/3.6-v;S.ctrl.ki=Math.max(-1,Math.min(1,S.ctrl.ki+e*dt*0.06));const u=Math.max(-1,Math.min(1,0.35*e+S.ctrl.ki));thr=u>0?u:0;brk=u<0?-u*0.35:0}
+  let Fw=thr*Fmax-brk*0.9*m*PAR.g,a=(Fw-res.total)/m;
+  if(v<=0.001&&a<=0){a=0;Fw=0}
+  if(S.launch==null&&thr>0.05&&v<0.1)S.launch=S.t;
+  const vn=Math.max(0,v+a*dt),cur=compute(Fw,v,{a,tgt:S.ctrl.cruise?S.ctrl.tgt:null,inertia:m*a,thr,brk,Fmax});
+  applyStep(cur,dt);S.dist+=(v+vn)/2*dt;S.v=vn;S.cur=cur;S.t+=dt;
+  if(S.t100===null&&vn*3.6>=100&&S.launch!=null)S.t100=S.t-S.launch;
+  if(S.soc<=0||cur.b.Vcell<2.6&&cur.b.I>0){S.running=false;S.done=true}
+}
+function stepCharge(dt){
+  const c=S.cfg,P=S.chg.P*1000,cur=compute(0,0),b=battery(-P,S.soc,c);
+  cur.b=b;cur.pt=Object.assign({},cur.pt,{Pbat:-P,Pdc:-P,lossI:0,lossT:0,lossM:0,Pw:0,T:0,Paux:0});
+  applyStep(cur,dt);S.acc.Erec=0;S.acc.Ebat=0;S.Echg=(S.Echg||0)+P*dt/3600;S.cur=cur;S.t+=dt;
+  if(S.soc>=S.chg.target/100){S.running=false;S.done=true}
+}
+function metrics(){
+  const wk=S.dist>300?S.acc.Ebat/(S.dist/1000):NaN;
+  const full=isNaN(wk)?NaN:(wk<=0?Infinity:(wk<4000?PAR.Eusable*1000/wk:NaN));
+  return {wk,full,rem:isNaN(full)?NaN:Math.max(0,S.soc)*full};
+}
+function record(){
+  const H=S.H,c=S.cur;if(!c)return;
+  const key=S.mode==='cycle'?Math.floor(S.t):(S.mode==='charge'?Math.floor(S.t/10):Math.floor(S.t*2));
+  if(key===lastRec&&H.t.length)return;lastRec=key;const p=c.pt,b=c.b,m=metrics();
+  const ie=(p.Pw>1000&&p.Pdc>0)?(p.Pdc-p.lossI)/p.Pdc*100:(p.Pw<-1000&&p.Pdc<0?(-p.Pdc)/(-p.Pdc+p.lossI)*100:NaN);
+  const vals={t:S.t,v:c.v*3.6,tgt:c.tgt==null?NaN:c.tgt,n:p.n,T:p.T,Te:c.te,Pw:p.Pw/1000,Pb:p.Pbat/1000,Pl:(p.lossT+p.lossM+p.lossI)/1000,V:b.V,Vc:b.Vcell,I:b.I,soc:S.soc*100,dT:S.temp-S.cfg.T0,Li:p.lossI,eff:ie,Prec:Math.max(0,-p.Pdc)/1000*(p.Pw<0?1:0),Pfr:p.Pfric?-p.Pfric/1000:0,Erec:S.acc.Erec,Rfull:m.full,Rrem:m.rem,whkm:m.wk,Ph:b.Pheat/1000};
+  KEYS.forEach(k=>H[k].push(vals[k]));
+  S.trail.push([p.n,p.T]);if(S.trail.length>150)S.trail.shift();
+  if(H.t.length>9000)KEYS.forEach(k=>H[k].shift());
+}
+
+/* ---------- chart engine ---------- */
+function fit(cv){const d=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w,h}}
+function nice(lo,hi){if(hi-lo<1e-9){hi=lo+1}const sp=hi-lo,mag=Math.pow(10,Math.floor(Math.log10(sp))),r=sp/mag,st=(r<1.5?0.2:r<3?0.5:r<7?1:2)*mag;return{lo:Math.floor(lo/st+1e-9)*st,hi:Math.ceil(hi/st-1e-9)*st,st}}
+function chart(cv,o){
+  const {x,w,h}=fit(cv),L=56,R=10,T=10,B=28;x.clearRect(0,0,w,h);
+  let x0=o.x0,x1=o.x1,ymin=Infinity,ymax=-Infinity;
+  for(const s of o.series){for(let i=0;i<o.X.length;i++){const t=o.X[i];if(t<x0||t>x1)continue;const y=s.y[i];if(y==null||isNaN(y)||!isFinite(y))continue;ymin=Math.min(ymin,y);ymax=Math.max(ymax,y)}}
+  for(const hl of (o.hl||[])){if(hl.scale!==false){ymin=Math.min(ymin,hl.y);ymax=Math.max(ymax,hl.y)}}
+  if(o.ymin!=null)ymin=o.ymin;if(o.ymax!=null)ymax=o.ymax;
+  if(!isFinite(ymin)){ymin=0;ymax=1}
+  if(o.ymax==null){ymax+=0.06*(ymax-ymin||1)}if(o.ymin==null&&ymin<0){ymin-=0.06*(ymax-ymin||1)}
+  const ax=nice(ymin,ymax);ymin=ax.lo;ymax=ax.hi;
+  const px=t=>L+(t-x0)/(x1-x0)*(w-L-R),py=y=>T+(1-(y-ymin)/(ymax-ymin))*(h-T-B);
+  x.font='12px Calibri,sans-serif';x.fillStyle=C.grey;x.strokeStyle='#e0ebe9';x.lineWidth=1;x.textAlign='right';
+  for(let y=ax.lo;y<=ax.hi+1e-9;y+=ax.st){const yy=py(y);x.beginPath();x.moveTo(L,yy);x.lineTo(w-R,yy);x.stroke();x.fillText((+y.toPrecision(5)).toString(),L-6,yy+4)}
+  const xs=nice(x0,x1);x.textAlign='center';
+  for(let t=Math.ceil(x0/xs.st-1e-9)*xs.st;t<=x1+1e-9;t+=xs.st){const xx=px(t);x.beginPath();x.moveTo(xx,T);x.lineTo(xx,h-B);x.stroke();x.fillText((+t.toPrecision(5)).toString(),xx,h-B+14)}
+  x.fillText(o.xl||'time (s)',(L+w-R)/2,h-2);
+  x.save();x.translate(12,(T+h-B)/2);x.rotate(-Math.PI/2);x.fillText(o.yl||'',0,0);x.restore();
+  for(const hl of (o.hl||[])){const yy=py(hl.y);if(yy<T||yy>h-B)continue;x.strokeStyle=hl.c||C.red;x.setLineDash([5,4]);x.beginPath();x.moveTo(L,yy);x.lineTo(w-R,yy);x.stroke();x.setLineDash([]);x.fillStyle=hl.c||C.red;x.textAlign='left';x.fillText(hl.l||'',L+4,yy-4)}
+  x.save();x.beginPath();x.rect(L,T,w-L-R,h-T-B);x.clip();
+  for(const s of o.series){
+    x.strokeStyle=s.c;x.lineWidth=s.w||2;x.setLineDash(s.dash||[]);x.beginPath();let first=true;
+    for(let i=0;i<o.X.length;i++){const y=s.y[i];if(y==null||isNaN(y)||!isFinite(y)){first=true;continue}const xx=px(o.X[i]),yy=py(y);if(first){x.moveTo(xx,yy);first=false}else x.lineTo(xx,yy)}
+    x.stroke();x.setLineDash([]);
+  }
+  x.restore();
+  if(o.dots)for(const d of o.dots){x.fillStyle=d.c;x.beginPath();x.arc(px(d.x),py(d.y),d.r||5,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=1.5;x.stroke()}
+  x.strokeStyle='#9fb8b4';x.lineWidth=1;x.strokeRect(L,T,w-L-R,h-T-B);
+  return {px,py};
+}
+const clip=(a,lo,hi)=>a.map(y=>(y==null||isNaN(y))?NaN:Math.max(lo,Math.min(hi,y)));
+
+/* ---------- chart catalogue ---------- */
+let envCache={key:'',n:[],T:[],P:[]},envMode='torque';
+function envTable(V){const key=Math.round(V/3)+(S.cfg.pack800?'a':'b');if(envCache.key===key)return envCache;const n=[],T=[],P=[];for(let r=0;r<=16000;r+=200){n.push(r);const t=envTorque(r,V);T.push(t);P.push(t*r*2*Math.PI/60/1000)}envCache={key,n,T,P};return envCache}
+function tAxis(){
+  const H=S.H,cyc=S.mode==='cycle',chg=S.mode==='charge';
+  if(cyc)return {X:H.t,x0:0,x1:PROFILES[S.profile].v.length,xl:'time (s)'};
+  if(chg){const tm=Math.max(10,S.t/60*1.05);return {X:H.t.map(t=>t/60),x0:0,x1:Math.max(10,Math.ceil(tm)),xl:'time (min)'}}
+  const w=S.win;return {X:H.t,x0:Math.max(0,S.t-w),x1:Math.max(w,S.t),xl:'time (s)'};
+}
+const A=()=>S.H, R_=()=>S.rng;
+const CH=[
+ {g:'Vehicle and motor',id:'spd',t:'Vehicle speed',m:'live cycle free',leg:[['speed',C.teal],['set-point / target',C.amber]],f:(a)=>({yl:'km/h',ymin:0,ymax:R_()?Math.max(100,Math.ceil(R_().v[1]*1.05)):null,series:[{y:A().tgt,c:C.amber,dash:[6,4]},{y:A().v,c:C.teal,w:2.5}]})},
+ {id:'rpm',t:'Motor speed',m:'live cycle free',leg:[['motor speed',C.teal],['16 000 rpm limit',C.red]],f:()=>({yl:'rpm',ymin:0,series:[{y:A().n,c:C.teal,w:2.5}],hl:[{y:PAR.nmax,c:C.red,l:'limit',scale:false}]})},
+ {id:'trq',t:'Motor torque vs available (regeneration is negative)',m:'live cycle free',leg:[['motor torque',C.teal],['envelope limit',C.amber]],f:()=>({yl:'N·m',series:[{y:A().Te,c:C.amber,dash:[6,4]},{y:A().Te.map(x=>-x),c:C.amber,dash:[6,4]},{y:A().T,c:C.teal,w:2.5}]})},
+ {id:'env',t:'Operating point on the torque-speed map',m:'live cycle free',btn:true,leg:[['model envelope at present DC voltage',C.teal],['published peak (670 N·m / 390 kW)',C.amber],['operating point',C.red]],custom:'env'},
+ {id:'frc',t:'What the road asks for (wheel force)',m:'live cycle free',leg:[['negative = pushes the car forward (downhill, braking)',C.grey]],custom:'force'},
+ {g:'Battery',id:'volt',t:'Battery pack voltage',m:'live cycle free charge',leg:[['pack terminal voltage',C.teal],['limits of the pack',C.red]],f:()=>{const k=packOf(S.cfg).k;return{yl:'V',ymin:Math.floor(PAR.Ns0*k*2.5/10)*10,ymax:Math.ceil(PAR.Ns0*k*3.7/10)*10,series:[{y:A().V,c:C.teal,w:2.5}],hl:[{y:627.8*k,c:C.red,l:'max (3.65 V/cell)',scale:false},{y:447.2*k,c:C.red,l:'min (2.6 V/cell)',scale:false}]}}},
+ {id:'cur',t:'Battery current (discharge +, charge or regen −)',m:'live cycle free charge',leg:[['pack current (1P string: cell current = pack current)',C.teal],['200 A continuous cell rating',C.amber]],f:()=>({yl:'A',ymin:R_()?Math.min(R_().I[0],-10):null,ymax:R_()?Math.max(R_().I[1],210):null,series:[{y:A().I,c:C.teal,w:2.2}],hl:[{y:200*packOf(S.cfg).Ah0,c:C.amber,l:'',scale:false}].concat([{y:200*(138/packOf(S.cfg).Ah),c:C.amber,l:'200 A continuous (cell rating)',scale:true}]).slice(1)})},
+ {id:'soc',t:'State of charge',m:'live cycle free charge',leg:[['SoC (Coulomb counting)',C.dk]],f:()=>{const chg=S.mode==='charge',R=R_();return{yl:'%',ymin:chg?0:(R?Math.floor(R.soc[0]-0.5):null),ymax:chg?100:(R?Math.ceil(S.cfg.soc0*100+0.5):null),series:[{y:A().soc,c:C.dk,w:2.5}],hl:chg?[{y:S.chg.target,c:C.amber,l:'target',scale:false}]:[]}}},
+ {id:'tmp',t:'Battery temperature rise (no cooling, upper bound)',m:'live cycle free charge',leg:[['temperature rise',C.red]],f:()=>({yl:'K',ymin:0,series:[{y:A().dT,c:C.red,w:2.5}]})},
+ {id:'heat',t:'Battery heat generation (I²R)',m:'live cycle free charge',leg:[['heat power',C.red]],f:()=>({yl:'kW',ymin:0,series:[{y:A().Ph,c:C.red,w:2.2}]})},
+ {g:'Power flow and inverter',id:'pwr',t:'Power: wheels, battery and losses',m:'live cycle free',leg:[['wheel power',C.amber],['battery power (+ discharge, − charge)',C.teal],['losses (gear + motor + inverter)',C.red]],f:()=>({yl:'kW',ymin:R_()?R_().P[0]:null,ymax:R_()?R_().P[1]:null,series:[{y:A().Pw,c:C.amber},{y:A().Pb,c:C.teal,w:2.5},{y:A().Pl,c:C.red}],hl:[{y:0,c:'#9fb8b4',l:'',scale:false}]})},
+ {id:'chp',t:'Charging power',m:'charge',leg:[['power into the pack',C.teal]],f:()=>({yl:'kW',ymin:0,series:[{y:A().Pb.map(p=>-p),c:C.teal,w:2.5}]})},
+ {id:'li',t:'Inverter loss',m:'live cycle free',leg:[['conduction + switching loss',C.red]],f:()=>({yl:'W',ymin:0,series:[{y:A().Li,c:C.red,w:2.2}]})},
+ {id:'ie',t:'Inverter efficiency (when above 1 kW)',m:'live cycle free',leg:[['inverter efficiency',C.teal]],f:()=>({yl:'%',ymin:94,ymax:100,series:[{y:clip(A().eff,90,100),c:C.teal,w:2}]})},
+ {g:'Regenerative braking',id:'rg',t:'Regeneration: power returned to battery vs friction brakes',m:'live cycle free',leg:[['recovered at the DC bus',C.teal],['lost in friction brakes',C.amber]],f:()=>({yl:'kW',ymin:0,series:[{y:A().Pfr,c:C.amber,w:2},{y:A().Prec,c:C.teal,w:2.5}]})},
+ {id:'rge',t:'Energy recovered by regeneration (cumulative)',m:'live cycle free',leg:[['recovered energy',C.teal]],f:()=>({yl:'Wh',ymin:0,series:[{y:A().Erec,c:C.teal,w:2.5}]})},
+ {g:'Energy use and expected range',id:'whk',t:'Average energy consumption (trip)',m:'live cycle free',leg:[['Wh/km since start',C.dk]],f:()=>({yl:'Wh/km',ymin:0,series:[{y:clip(A().whkm,-500,1500),c:C.dk,w:2.5}]})},
+ {id:'rng',t:'Expected range at this trip consumption',m:'live cycle free',leg:[['full pack (82.5 kWh usable)',C.teal],['remaining (from present SoC)',C.amber]],f:()=>({yl:'km',ymin:0,series:[{y:clip(A().Rfull,0,1500),c:C.teal,w:2.5},{y:clip(A().Rrem,0,1500),c:C.amber,w:2.5}]})},
+ {id:'rvs',t:'Range vs steady speed under the present conditions',m:'live cycle free',leg:[['range at constant speed',C.teal],['present speed',C.red]],custom:'rvs'}
+];
+let GROUPS=[];
+function buildCharts(){
+  let h='',open=false;GROUPS=[];
+  for(const c of CH){
+    if(c.g){if(open)h+='</div>';h+=`<div class="gp" data-g="${c.g}">`;open=true;GROUPS.push(c.g)}
+    h+=`<div class="card" data-m="${c.m}" style="box-shadow:none;border:1px solid #dbe8e5"><h2>${c.t}${c.btn?'<button class="btn alt" id="bEnv" style="padding:3px 9px;font-size:12px;float:right;margin:0">Show power</button>':''}</h2><canvas id="c_${c.id}"></canvas><div class="legend">${c.leg.map(l=>`<span><i style="background:${l[1]}"></i>${l[0]}</span>`).join('')}</div></div>`;
+  }
+  $('charts').innerHTML=h+'</div>';
+  const fc=$('flowCard');fc.style.boxShadow='none';fc.style.border='1px solid #dbe8e5';
+  document.querySelector('.gp[data-g="Power flow and inverter"]').insertBefore(fc,document.querySelector('.gp[data-g="Power flow and inverter"]').firstChild);
+  $('bEnv').onclick=()=>{envMode=envMode==='torque'?'power':'torque';$('bEnv').textContent=envMode==='torque'?'Show power':'Show torque';render()};
+  $('gtabs').innerHTML=GROUPS.map(g=>`<button class="gtab" data-g="${g}">${g}</button>`).join('');
+  document.querySelectorAll('.gtab').forEach(b=>b.onclick=()=>{S.gtab=b.dataset.g;syncTabs();render()});
+}
+function syncTabs(){
+  let first=null,act=false;
+  document.querySelectorAll('.gp').forEach(gp=>{
+    const vis=[...gp.children].some(c=>c.style.display!=='none');const g=gp.dataset.g,tb=document.querySelector(`.gtab[data-g="${g}"]`);
+    tb.style.display=vis?'':'none';if(vis&&!first)first=g;if(vis&&g===S.gtab)act=true;
+  });
+  if(!act)S.gtab=first;
+  document.querySelectorAll('.gp').forEach(gp=>gp.classList.toggle('on',gp.dataset.g===S.gtab));
+  document.querySelectorAll('.gtab').forEach(t=>t.classList.toggle('on',t.dataset.g===S.gtab));
+}
+function drawCharts(){
+  const ta=tAxis();
+  for(const c of CH){
+    const cv=$('c_'+c.id);if(!cv||cv.offsetParent===null)continue;
+    if(c.custom==='env')drawEnv(cv);else if(c.custom==='force')drawForce(cv);else if(c.custom==='rvs')drawRvs(cv);
+    else chart(cv,Object.assign({X:ta.X,x0:ta.x0,x1:ta.x1,xl:ta.xl},c.f()));
+  }
+}
+function drawEnv(cv){
+  const cur=S.cur;if(!cur)return;
+  const tb=envTable(cur.b.V),ys=envMode==='torque'?tb.T:tb.P;
+  const pubT=tb.n.map(r=>r<=0?PAR.Tpub:Math.min(PAR.Tpub,PAR.Ppub*1000/(r*2*Math.PI/60)));
+  const pubP=tb.n.map((r,i)=>pubT[i]*r*2*Math.PI/60/1000),yp=envMode==='torque'?pubT:pubP;
+  const f=(n,T)=>envMode==='torque'?Math.abs(T):Math.abs(T)*n*2*Math.PI/60/1000;
+  const r=chart(cv,{X:tb.n,x0:0,x1:16000,xl:'motor speed (rpm)',yl:envMode==='torque'?'N·m':'kW',ymin:0,series:[{y:ys,c:C.teal,w:2.5},{y:yp,c:C.amber,dash:[6,4]}],dots:[{x:cur.pt.n,y:f(cur.pt.n,cur.pt.T),c:C.red,r:6}]});
+  const x=cv.getContext('2d');x.fillStyle='rgba(200,85,61,.25)';S.trail.forEach(p=>{x.beginPath();x.arc(r.px(p[0]),r.py(f(p[0],p[1])),2.5,0,7);x.fill()});
+}
+function drawForce(cv){
+  const {x,w,h}=fit(cv);x.clearRect(0,0,w,h);const c=S.cur;if(!c)return;
+  const comps=[['Air drag',c.res.aero,C.teal2],['Rolling resistance',c.res.roll,C.grey],['Road grade',c.res.grade,C.amber],['Acceleration (inertia)',c.inertia||0,C.red]];
+  const tot=c.pt.Fw,vals=comps.map(k=>k[1]).concat([tot]),pos=Math.max(1000,...vals.filter(v=>v>0)),neg=Math.max(0,...vals.filter(v=>v<0).map(v=>-v));
+  const L=170,avail=w-L-70,sc=avail/(pos+neg)*0.95,mid=L+neg*sc+(neg>0?30:0);x.font='13px Calibri';
+  comps.concat([['Wheel force needed',tot,C.dk]]).forEach((k,i)=>{
+    const y=14+i*36;x.textAlign='right';x.fillStyle='#33484c';x.fillText(k[0],L-8,y+14);
+    x.fillStyle=k[2];const bw=k[1]*sc;x.fillRect(Math.min(mid,mid+bw),y,Math.abs(bw),20);
+    x.fillStyle='#1b2b2f';x.textAlign='left';x.fillText(Math.round(k[1])+' N',bw>=0?mid+bw+6:Math.min(mid+6,mid+bw+Math.abs(bw)+6),y+14);
+  });
+  x.strokeStyle='#33484c';x.beginPath();x.moveTo(mid,6);x.lineTo(mid,h-6);x.stroke();
+}
+function drawRvs(cv){
+  const cfg=S.cfg,sp=[],rg=[];
+  for(let v=10;v<=190;v+=5){const s=steady(v,cfg,Math.max(S.soc,0.2));sp.push(v);rg.push(s.ok&&isFinite(s.range)&&s.range>0?Math.min(s.range,1500):NaN)}
+  const cs=steady(Math.max(10,S.v*3.6),cfg,Math.max(S.soc,0.2));
+  const dots=(S.v*3.6>=10)&&isFinite(cs.range)&&cs.range>0&&cs.ok?[{x:S.v*3.6,y:Math.min(cs.range,1500),c:C.red,r:6}]:[];
+  chart(cv,{X:sp,x0:0,x1:190,xl:'steady speed (km/h)',yl:'km',ymin:0,series:[{y:rg,c:C.teal,w:2.5}],dots});
+}
+
+/* ---------- flow diagram ---------- */
+const NODES=[['Battery',110],['Inverter',310],['Motor',510],['Gearbox',710],['Wheels',910]];
+function buildFlow(){
+  let s='';
+  NODES.forEach((n,i)=>{
+    s+=`<rect x="${n[1]-50}" y="70" width="100" height="70" rx="12" fill="#0b3b40"/><text x="${n[1]}" y="100" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">${n[0]}</text><text id="nv${i}" x="${n[1]}" y="124" text-anchor="middle" fill="#f2a541" font-size="16" font-weight="700">–</text><text id="nl${i}" x="${n[1]}" y="165" text-anchor="middle" fill="#c8553d" font-size="14">–</text>`;
+    if(i<4){const x1=n[1]+52,x2=NODES[i+1][1]-52;s+=`<line id="pp${i}" x1="${x1}" y1="105" x2="${x2}" y2="105" stroke="#14746f" stroke-width="6" class="pipe"/><text id="pt${i}" x="${(x1+x2)/2}" y="90" text-anchor="middle" fill="#14746f" font-size="14" font-weight="700">–</text>`}
+  });
+  s+=`<rect x="190" y="196" width="130" height="40" rx="10" fill="#5fb3a3"/><text x="255" y="214" text-anchor="middle" fill="#0b3b40" font-size="14" font-weight="700">Auxiliary</text><text id="nx" x="255" y="230" text-anchor="middle" fill="#0b3b40" font-size="13">–</text><line x1="110" y1="140" x2="110" y2="216" stroke="#5fb3a3" stroke-width="3"/><line x1="110" y1="216" x2="190" y2="216" stroke="#5fb3a3" stroke-width="3"/>`;
+  s+=`<rect x="845" y="196" width="130" height="40" rx="10" fill="#f2a541"/><text x="910" y="214" text-anchor="middle" fill="#2a1d00" font-size="14" font-weight="700">Friction brakes</text><text id="nf" x="910" y="230" text-anchor="middle" fill="#2a1d00" font-size="13">–</text>`;
+  $('nodes').innerHTML=s;
+}
+const kw=(w,d=1)=>(w/1000).toFixed(d)+' kW';
+function updateFlow(){
+  const c=S.cur;if(!c)return;const p=c.pt,chg=S.mode==='charge',regen=p.Fw<0&&!chg;
+  const motIn=regen?(p.Pw*S.cfg.R*PAR.eT*PAR.eM):(p.Pw/(PAR.eT*PAR.eM)),shaft=regen?(p.Pw*S.cfg.R*PAR.eT):(p.Pw/PAR.eT);
+  const flows=[p.Pdc,motIn,shaft,regen?p.Pw*S.cfg.R:p.Pw];
+  $('nv0').textContent=chg?'−'+kw(-p.Pbat):kw(p.Pbat);$('nl0').textContent=`${c.b.V.toFixed(0)} V · ${c.b.I.toFixed(0)} A`;
+  $('nv1').textContent=chg?'DC charger':kw(p.Pdc);$('nl1').textContent=chg?'':`loss ${Math.round(p.lossI)} W`;
+  $('nv2').textContent=chg?'—':`${Math.abs(p.T).toFixed(0)} N·m`;$('nl2').textContent=chg?'':`loss ${Math.abs(Math.round(p.lossM))} W`;
+  $('nv3').textContent=chg?'—':`${Math.round(p.n)} rpm`;$('nl3').textContent=chg?'':`loss ${Math.abs(Math.round(p.lossT))} W`;
+  $('nv4').textContent=chg?'parked':`${(c.v*3.6).toFixed(0)} km/h`;$('nl4').textContent=chg?'':`${kw(p.Pw)} at wheels`;
+  $('nx').textContent=(S.cfg.aux/1000).toFixed(1)+' kW';$('nf').textContent=regen&&p.Pfric?kw(-p.Pfric):'0 kW';
+  const mx=Math.max(30000,...flows.map(Math.abs));
+  for(let i=0;i<4;i++){
+    const f=flows[i],ln=$('pp'+i),tx=$('pt'+i),rev=chg?true:(f<0);
+    ln.setAttribute('stroke-width',(3+9*Math.min(1,Math.abs(f)/mx)).toFixed(1));
+    ln.style.animationDirection=rev?'reverse':'normal';ln.style.animationDuration=Math.max(0.25,1.2-Math.min(1,Math.abs(f)/60000))+'s';
+    ln.setAttribute('stroke',rev?'#c8553d':'#14746f');ln.style.opacity=Math.abs(f)<20?0.25:1;
+    tx.textContent=(chg&&i>0)?'':kw(Math.abs(f));
+  }
+}
+
+/* ---------- tiles ---------- */
+const KP=[['spd','Speed','km/h'],['rpm','Motor speed','rpm'],['trq','Motor torque','N·m'],['pbat','Battery power','kW'],['cur','Pack current','A'],['volt','Pack voltage','V'],['vc','Cell voltage','V'],['soc','State of charge','%'],['eff','Inverter efficiency','%'],['heat','Battery heat','kW'],['dtemp','Temperature rise','K'],['dist','Distance','km'],['pregen','Regen power now','kW'],['erec','Energy recovered','Wh']];
+const BG=[['rst','Range at steady set speed','km'],['rfull','Range, full pack (trip)','km'],['rrem','Range remaining','km'],['wk','Trip consumption','Wh/km'],['rshare','Braking energy recovered','%'],['rgain','Range gained by regen','km']];
+function buildTiles(){
+  $('kpis').innerHTML=KP.map(k=>`<div class="kpi"><span>${k[1]}</span><b id="k_${k[0]}">–</b><i>${k[2]}</i><small id="s_${k[0]}"></small></div>`).join('');
+  $('big').innerHTML=BG.map(k=>`<div class="kpi"><span>${k[1]}</span><b id="k_${k[0]}">–</b><i>${k[2]}</i><small id="s_${k[0]}"></small></div>`).join('');
+}
+function setK(id,v,sub,warn){const e=$('k_'+id);if(!e)return;if(v==='Infinity')v='∞';e.textContent=v;e.className=warn?'warn':'';$('s_'+id).textContent=sub||''}
+function updateTiles(){
+  const c=S.cur;if(!c)return;const p=c.pt,b=c.b,chg=S.mode==='charge',a=S.acc,m=metrics();
+  setK('spd',(c.v*3.6).toFixed(0),'');setK('rpm',Math.round(p.n),p.n>=PAR.nmax*0.985?'at the 16 000 rpm limit':'');
+  const pct=c.te>0?Math.abs(p.T)/c.te*100:0;setK('trq',p.T.toFixed(0),chg?'':pct.toFixed(0)+' % of available',pct>100);
+  setK('pbat',(p.Pbat/1000).toFixed(1),p.Pbat<0?'charging or regenerating':'discharging');
+  setK('cur',b.I.toFixed(0),'cell rate '+b.Crate.toFixed(2)+' C',Math.abs(b.I)>200);
+  setK('volt',b.V.toFixed(0),'');setK('vc',b.Vcell.toFixed(3),'3.65 max, 2.6 min');setK('soc',(S.soc*100).toFixed(1),'');
+  const ie=(p.Pw>1000&&p.Pdc>0)?(p.Pdc-p.lossI)/p.Pdc*100:(p.Pw<-1000&&p.Pdc<0?(-p.Pdc)/(-p.Pdc+p.lossI)*100:NaN);
+  setK('eff',isNaN(ie)?'–':ie.toFixed(1),'');
+  setK('heat',(b.Pheat/1000).toFixed(2),'I²R, R = '+packOf(S.cfg).R.toFixed(3)+' Ω');
+  setK('dtemp',(S.temp-S.cfg.T0).toFixed(2),'no cooling (upper bound)');
+  setK('dist',(S.dist/1000).toFixed(2),S.mode==='free'&&S.t100!=null?'0–100 km/h in '+S.t100.toFixed(1)+' s':'');
+  setK('pregen',(Math.max(0,-p.Pdc)/1000*(p.Pw<0?1:0)).toFixed(1),p.Pfric?'friction '+(-p.Pfric/1000).toFixed(1)+' kW':'');
+  setK('erec',chg?S.Echg.toFixed(0):a.Erec.toFixed(0),chg?'charged into the pack (not regen)':'');
+  if(chg){['rst','rfull','rrem','wk','rshare','rgain'].forEach(k=>setK(k,'–',''));$('rngNote').textContent='Range is not shown while charging.';return}
+  setK('rfull',isNaN(m.full)?'–':(isFinite(m.full)?m.full.toFixed(0):'∞'),isFinite(m.full)||isNaN(m.full)?'82.5 kWh ÷ trip consumption':'net energy gain on this trip');
+  setK('rrem',isNaN(m.rem)?'–':(isFinite(m.rem)?m.rem.toFixed(0):'∞'),'from the present SoC');
+  const vq=S.mode==='live'?S.live.vset:(S.mode==='free'&&S.ctrl.cruise?S.ctrl.tgt:c.v*3.6);
+  if(vq>=10){const st=steady(vq,S.cfg,Math.max(S.soc,0.05));if(st.ok&&st.whkm>0)setK('rst',st.range.toFixed(0),'at a steady '+vq.toFixed(0)+' km/h: '+st.whkm.toFixed(0)+' Wh/km, '+(st.range*Math.max(S.soc,0)).toFixed(0)+' km remaining');else if(st.ok&&st.whkm<=0)setK('rst','∞',vq.toFixed(0)+' km/h here: the car gains energy');else setK('rst','–','motor cannot hold '+vq.toFixed(0)+' km/h here',true)}else setK('rst','–','set a speed of 10 km/h or more');
+  setK('wk',isNaN(m.wk)?'–':m.wk.toFixed(0),'since start');
+  setK('rshare',a.Wbrake>1?(a.Erec/a.Wbrake*100).toFixed(0):'–',a.Wbrake>1?(a.Wbrake).toFixed(0)+' Wh of braking at the wheels':'no braking yet');
+  let gain='–',gs='';
+  if(S.mode==='cycle'&&S.noregen){const r0=S.noregen.range,r1=S.withregen.range;gain=(r1-r0).toFixed(0);gs='whole cycle: '+r0.toFixed(0)+' → '+r1.toFixed(0)+' km (+'+((r1/r0-1)*100).toFixed(0)+' %)'}
+  setK('rgain',gain,gs);
+  $('rngNote').textContent=S.mode==='cycle'?'Range = 82.5 kWh usable ÷ consumption over the cycle, as in Unit 1.':'Range = 82.5 kWh usable ÷ trip consumption so far. Use the "range vs steady speed" chart to see how speed, grade and wind change it.';
+}
+function updateAcct(){
+  const a=S.acc,tb=document.querySelector('#acct tbody'),E=Math.abs(a.Ebat)||1;
+  const rows=[['Traction energy delivered to the wheels',a.Wtrac,0],['Gearbox loss',a.Lgear,0],['Motor loss',a.Lmotor,0],['Inverter loss',a.Linv,0],['Auxiliaries (A/C, lights, ECUs)',a.Aux,0],['Recovered by regenerative braking (to battery)',-(a.Wrec-a.Lgear*0),1]];
+  // regen row: net energy returned = wheel share recovered, losses already in rows above
+  const wrec=a.Wrec;
+  const lines=[['Traction energy delivered to the wheels',a.Wtrac],['Braking power recovered at the wheels (R share)',-wrec],['Gearbox loss',a.Lgear],['Motor loss',a.Lmotor],['Inverter loss',a.Linv],['Auxiliaries (A/C, lights, ECUs)',a.Aux]];
+  const sum=lines.reduce((s,l)=>s+l[1],0);
+  tb.innerHTML=lines.map(l=>`<tr><td>${l[0]}</td><td class="n">${l[1].toFixed(1)}</td><td class="n">${(l[1]/E*100).toFixed(1)} %</td></tr>`).join('')+
+   `<tr><td><b>Battery net energy used</b></td><td class="n"><b>${a.Ebat.toFixed(1)}</b></td><td class="n"><b>100 %</b></td></tr>`+
+   `<tr><td class="note">Friction brakes dissipate (not from the battery)</td><td class="n note">${a.Efric.toFixed(1)}</td><td></td></tr>`+
+   `<tr><td class="note">Check: rows sum to battery energy</td><td class="n ${Math.abs(sum-a.Ebat)<0.01?'ok':'warn'}">${Math.abs(sum-a.Ebat)<0.01?'✓':'Δ '+(sum-a.Ebat).toFixed(2)}</td><td></td></tr>`;
+}
+function updateExplain(){
+  const c=S.cur,e=$('explain');if(!c)return;const p=c.pt,b=c.b;
+  if(S.mode==='charge'){e.innerHTML=`The charger pushes <b>${(-p.Pbat/1000).toFixed(0)} kW</b> into the pack. At about ${b.V.toFixed(0)} V that is <b>${Math.abs(b.I).toFixed(0)} A</b> (${b.Crate.toFixed(2)} C). The pack resistance turns <b>${(b.Pheat/1000).toFixed(2)} kW</b> into heat (I²R), so with no cooling the pack has warmed by <b>${(S.temp-S.cfg.T0).toFixed(1)} K</b>. Current is the problem, not energy: try the 800 V pack and compare the current.`;return}
+  const kmh=c.v*3.6,r=c.res,loads=[['air drag',r.aero],['rolling resistance',r.roll],['road grade',r.grade]],dom=loads.reduce((a,b)=>Math.abs(b[1])>Math.abs(a[1])?b:a);
+  let s=`At <b>${kmh.toFixed(0)} km/h</b> the road asks for <b>${Math.round(p.Fw)} N</b> at the wheels (${(p.Pw/1000).toFixed(1)} kW). `;
+  if(kmh<0.5&&Math.abs(p.Pw)<1){s=`The car is <b>stopped</b>. The battery still supplies the auxiliary load of <b>${(S.cfg.aux/1000).toFixed(1)} kW</b>, so the state of charge keeps falling slowly. `}
+  else if(p.Fw>=0){
+    s+=`The biggest resistance is <b>${dom[0]}</b> (${Math.round(dom[1])} N)${(c.inertia||0)>200?` and the car is accelerating, which costs another ${Math.round(c.inertia)} N`:''}. The motor makes <b>${p.T.toFixed(0)} N·m</b> at ${Math.round(p.n)} rpm, ${(c.te>0?Math.abs(p.T)/c.te*100:0).toFixed(0)} % of what it can deliver here. Gear, motor and inverter lose <b>${((p.lossT+p.lossM+p.lossI)/1000).toFixed(2)} kW</b>, plus <b>${(S.cfg.aux/1000).toFixed(1)} kW</b> for auxiliaries, so the battery supplies <b>${(p.Pbat/1000).toFixed(1)} kW</b>. `;
+  }else{
+    const down=(c.res.grade<0&&Math.abs(c.inertia||0)<200);
+    s+=down?`The car is going <b>downhill</b>: gravity pushes it forward, so the motor acts as a generator to hold the speed. `:`The car is <b>braking</b>. `;
+    s+=`A fraction R = ${S.cfg.R.toFixed(2)} of the braking power goes back through gear, motor and inverter; after losses the battery receives about <b>${Math.max(0,-p.Pbat/1000).toFixed(1)} kW</b> (auxiliaries use part of it) and <b>${(-(p.Pfric||0)/1000).toFixed(1)} kW</b> is dissipated in the friction brakes. `;
+  }
+  if(p.n>=PAR.nmax*0.985&&p.Fw>=0)s+=`The motor is at its <b>16 000 rpm limit</b>, so this is the top speed (about 194 km/h, the figure from our Unit 1 sizing). `;
+  s+=`Pack current is <b>${b.I.toFixed(0)} A</b> at ${b.V.toFixed(0)} V`;if(Math.abs(b.I)>200)s+=` <span class="warn"><b>(above the 200 A continuous cell rating)</b></span>`;s+='.';
+  e.innerHTML=s;
+}
+function render(){if(!S.H)return;drawCharts();updateTiles();updateFlow();updateExplain();updateAcct()}
+
+/* ---------- history, validation, data sheet ---------- */
+function condText(c){const a=[];if(c.payload)a.push('+'+c.payload+' kg');if(c.grade)a.push('grade '+c.grade+' %');if(c.wind)a.push('wind '+c.wind+' m/s');a.push('aux '+c.aux+' W');a.push('R '+c.R.toFixed(2));if(c.pack800)a.push('800 V');a.push(c.invModel?'SiC loss model':'97 % flat');if(c.realV)a.push('OCV curve');return a.join(', ')}
+function instant(){
+  const prof=PROFILES[S.profile],r=runProfile(prof.v,S.cfg),r0=runProfile(prof.v,{...S.cfg,R:0});
+  S.hist.push({n:S.hist.length+1,p:prof.name,c:condText(S.cfg),r,r0});
+  document.querySelector('#hist tbody').innerHTML=S.hist.map(h=>`<tr><td>${h.n}</td><td>${h.p}</td><td>${h.c}</td><td><b>${h.r.whkm.toFixed(1)}</b></td><td>${h.r.range.toFixed(0)}</td><td>${h.r.acc.Erec.toFixed(0)} Wh (${h.r.acc.Wbrake>0?(h.r.acc.Erec/h.r.acc.Wbrake*100).toFixed(0):0} %)</td><td>${h.r0.range.toFixed(0)}</td><td>${h.r.peakI.toFixed(0)} A</td><td>${h.r.dT.toFixed(3)} K</td><td>${(h.r.inside*100).toFixed(0)} %</td></tr>`).join('');
+}
+function validate(){
+  const base={payload:0,grade:0,wind:0,aux:500,R:0.6,pack800:false,realV:false,soc0:0.9,T0:25,pubLimit:false};
+  const r1=runProfile(MIDC,{...base,invModel:false}),r3=runProfile(MIDC,{...base,invModel:true});
+  let pm=0;for(let n=0;n<=16000;n+=400)pm=Math.max(pm,envTorque(n,550.4)*n*2*Math.PI/60/1000);
+  const rows=[['MIDC consumption, Unit 1 model (Wh/km)',150.10,r1.whkm,0.05],['MIDC consumption, Unit 3 model (Wh/km)',149.8,r3.whkm,0.05],['MIDC distance (km)',10.667,r1.km,0.005],['Braking energy at the wheels (Wh)',502,r1.acc.Wbrake,1],['Regen energy recovered, Unit 1 model (Wh)',269,r1.acc.Erec,1],['Inverter loss over MIDC (Wh)',56.5,r3.Elossinv,0.1],['Predicted range, Unit 3 (km)',550.7,r3.range,0.2],['SoC used per MIDC (%)',2.1,(0.9-r1.soc)*100,0.05],['Battery heat per MIDC (Wh)',6.3,r1.Eheat,0.1],['Peak motor torque, 550 V (N·m)',778.4,envTorque(0,550.4),0.1],['Peak motor power, 550 V (kW)',489.1,pm,0.2],['Max motor speed on MIDC (rpm)',7436,r3.maxrpm,2],['Steady 80 km/h battery power (kW)',9.986,powertrain(resist(80/3.6,base).total,80/3.6,{...base,invModel:false}).Pbat/1000,0.01]];
+  document.querySelector('#val tbody').innerHTML=rows.map(r=>{const ok=Math.abs(r[1]-r[2])<=r[3];return `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2].toFixed(r[1]>1000?0:(r[1]<20?3:1))}</td><td class="${ok?'ok':'warn'}">${ok?'✓ match':'check'}</td></tr>`}).join('');
+}
+function dataSheet(){
+  const card=(t,rows)=>`<div class="mini"><h4>${t}</h4>${rows.map(r=>`${r[0]}: <b>${r[1]}</b>`).join('<br>')}</div>`;
+  $('sheet').innerHTML=
+   card('Vehicle (Unit 1)',[['Test mass','2335 kg'],['Drag coefficient Cd','0.219'],['Frontal area','2.35 m²'],['Rolling coefficient','0.01'],['Wheel radius','0.347 m'],['Gear ratio','10.81'],['Gear / motor efficiency','0.97 / 0.95'],['Regeneration fraction','0.6'],['Auxiliary load','500 W']])+
+   card('Battery (Unit 2)',[['Configuration','172S1P'],['Reference cell','138 Ah, 3.2 V nominal'],['Nominal / max / min voltage','550.4 / 627.8 / 447.2 V'],['Usable energy','82.5 kWh'],['Pack resistance','0.0685 Ω'],['Cell mass in pack','452.4 kg'],['Peak power current','769 A (5.6 C)'],['DC fast charge','150 kW, 273 A (2.0 C)']])+
+   card('Drive (Unit 3)',[['Inverter','3 × FS03MR12A6MA1B per phase'],['Switching frequency','10 kHz'],['Max phase current','1178 A peak'],['Motor model','Brusa HS SM16.17.12-C01 × 5'],['Pole pairs / flux','3 / 0.066 Wb'],['Ld / Lq (system)','74 µH / 240 µH'],['Base speed (model)','5200 rpm, 62.9 km/h'],['Speed limit','16 000 rpm']]);
+  const base={payload:0,grade:0,wind:0,aux:500,R:0.6,pack800:false,realV:false,soc0:0.9,invModel:true,pubLimit:true};
+  const t100=accel0to100(base),tm=accel0to100({...base,pubLimit:false});
+  let vtop=0;for(let v=100;v<=260;v+=0.5){const s=steady(v,{...base,pubLimit:false},0.5);if(s.ok)vtop=v;else break}
+  const rows=[['Top speed (km/h)','180 (limited)',vtop.toFixed(0),'twin is limited only by 16 000 rpm; the car is electronically limited'],['0–100 km/h (s)','3.8',t100.toFixed(1),'published 670 N·m / 390 kW limits, 0.8 g grip (assumed)'],['0–100 km/h, model motor (s)','3.8',tm.toFixed(1),'our scaled-motor envelope is more generous'],['Peak motor power (kW)','390',(()=>{let m=0;for(let n=0;n<=16000;n+=400)m=Math.max(m,envTorque(n,447.2)*n*2*Math.PI/60/1000);return m.toFixed(0)})(),'model at minimum pack voltage 447.2 V'],['Peak motor torque (N·m)','670',envTorque(0,550.4).toFixed(0),'ratio 1.16, similar-motor effect (Unit 3)'],['Range (km)','520 WLTP',runProfile(MIDC,{...base,pubLimit:false}).range.toFixed(0),'MIDC cycle, not WLTP; battery-side model (+5.7 %)'],['Usable energy (kWh)','82.5','82.5','from Unit 1/2 sources']];
+  document.querySelector('#pub tbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n"><b>${r[2]}</b></td><td class="note">${r[3]}</td></tr>`).join('');
+}
+
+/* ---------- controls ---------- */
+function bindSliders(){
+  const m=[['sPay','vPay',v=>S.cfg.payload=+v,v=>v+' kg'],['sGrade','vGrade',v=>S.cfg.grade=+v,v=>v+' %'],['sWind','vWind',v=>S.cfg.wind=+v,v=>v+' m/s'],['sAux','vAux',v=>S.cfg.aux=+v,v=>v+' W'],['sR','vR',v=>S.cfg.R=+v,v=>(+v).toFixed(2)],['sSoc','vSoc',v=>{S.cfg.soc0=+v/100;if(!S.running&&S.t===0&&S.H)S.soc=S.cfg.soc0},v=>v+' %'],['sSpd','vSpd',v=>S.speedIdx=+v,v=>SPEEDS[+v]]];
+  m.forEach(([s,l,f,t])=>{const e=$(s);const h=()=>{f(e.value);$(l).textContent=t(e.value);if(!S.running&&S.H){if(s==='sSoc'||s==='sR'||s==='sPay')resetSim();else render()}};e.oninput=h;h()});
+  const sel=(id,fn)=>$(id).onchange=e=>{fn(e.target.value);badge();resetSim()};
+  sel('oPack',v=>S.cfg.pack800=v==='1');sel('oInv',v=>S.cfg.invModel=v==='1');sel('oV',v=>S.cfg.realV=v==='1');sel('oLim',v=>S.cfg.pubLimit=v==='1');
+  $('bExact').onclick=()=>{S.cfg.pack800=false;S.cfg.invModel=true;S.cfg.realV=false;S.cfg.pubLimit=false;$('oPack').value='0';$('oInv').value='1';$('oV').value='0';$('oLim').value='0';badge();resetSim()};
+  $('bPlay').onclick=()=>{if(S.done){resetSim()}S.running=!S.running;$('bPlay').textContent=S.running?'Pause':'Start'};
+  $('bReset').onclick=()=>{S.running=false;resetSim();$('bPlay').textContent='Start'};
+  $('bInstant').onclick=()=>instant();
+  $('bClear').onclick=()=>{S.hist=[];document.querySelector('#hist tbody').innerHTML=''};
+}
+function badge(){const c=S.cfg,ex=!c.pack800&&c.invModel&&!c.realV;const b=$('badge');b.textContent=ex?'workbook-exact':'extended model';b.className='pill'+(ex?' ok':'')}
+function modeBox(){
+  const b=$('modeBox');
+  if(S.mode==='live'){
+    b.innerHTML=`<label>Set speed <b id="vSet">${S.live.vset} km/h</b></label><input type="range" id="sSet" min="0" max="190" step="5" value="${S.live.vset}">
+    <div class="scen" style="margin-top:6px">${[0,30,50,80,100,120,160].map(v=>`<button class="btn alt sp" data-v="${v}" style="padding:4px 9px;font-size:12.5px;margin:0">${v}</button>`).join('')}</div>
+    <label>Acceleration limit <b id="vAa">${S.live.aacc} m/s²</b></label><input type="range" id="sAa" min="0.5" max="4" step="0.1" value="${S.live.aacc}">
+    <label>Braking deceleration <b id="vAd">${S.live.adec} m/s²</b></label><input type="range" id="sAd" min="0.5" max="4" step="0.1" value="${S.live.adec}">
+    <p class="note">Move the set speed or the grade at any time. The car follows the set speed using the same force balance as our workbooks; when the motor cannot deliver the force it falls behind. Slowing down, or a downhill grade, sends power back to the battery.</p>`;
+    $('sSet').oninput=e=>{S.live.vset=+e.target.value;$('vSet').textContent=e.target.value+' km/h'};
+    document.querySelectorAll('.sp').forEach(x=>x.onclick=()=>{S.live.vset=+x.dataset.v;$('sSet').value=x.dataset.v;$('vSet').textContent=x.dataset.v+' km/h'});
+    $('sAa').oninput=e=>{S.live.aacc=+e.target.value;$('vAa').textContent=e.target.value+' m/s²'};
+    $('sAd').oninput=e=>{S.live.adec=+e.target.value;$('vAd').textContent=e.target.value+' m/s²'};
+  }else if(S.mode==='cycle'){
+    b.innerHTML=`<label>Speed profile</label><select id="pSel">${Object.entries(PROFILES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select><p class="note">The car follows the speed trace exactly, as in our workbooks. Press "Run whole cycle now" to add the result to the history table.</p>`;
+    $('pSel').value=S.profile;$('pSel').onchange=e=>{S.profile=e.target.value;S.running=false;$('bPlay').textContent='Start';resetSim()};
+  }else if(S.mode==='free'){
+    b.innerHTML=`<label>Accelerator <b id="vThr">0 %</b></label><input type="range" id="sThr" min="0" max="100" value="0">
+    <label>Brake <b id="vBrk">0 %</b></label><input type="range" id="sBrk" min="0" max="100" value="0">
+    <label><input type="checkbox" id="cCru"> Cruise control at <b id="vTgt">60 km/h</b></label><input type="range" id="sTgt" min="10" max="180" step="5" value="60">
+    <p class="note">Keyboard: hold <b>W</b> or ↑ to accelerate, <b>S</b> or ↓ to brake. Wheel grip is limited to 0.8 g (our assumption).</p>`;
+    $('sThr').oninput=e=>{S.ctrl.thr=e.target.value/100;$('vThr').textContent=e.target.value+' %'};
+    $('sBrk').oninput=e=>{S.ctrl.brk=e.target.value/100;$('vBrk').textContent=e.target.value+' %'};
+    $('cCru').onchange=e=>{S.ctrl.cruise=e.target.checked;S.ctrl.ki=0};
+    $('sTgt').oninput=e=>{S.ctrl.tgt=+e.target.value;$('vTgt').textContent=e.target.value+' km/h'};
+  }else{
+    b.innerHTML=`<label>Charging power <b id="vCp">${S.chg.P} kW</b></label><input type="range" id="sCp" min="25" max="150" step="5" value="${S.chg.P}">
+    <label>Charge until <b id="vCt">${S.chg.target} %</b></label><input type="range" id="sCt" min="30" max="100" step="5" value="${S.chg.target}">
+    <p class="note">Constant-power charge (real chargers taper). The Seal accepts up to 150 kW DC. Heat is I²R with no cooling, as in Unit 2.</p>`;
+    $('sCp').oninput=e=>{S.chg.P=+e.target.value;$('vCp').textContent=e.target.value+' kW'};
+    $('sCt').oninput=e=>{S.chg.target=+e.target.value;$('vCt').textContent=e.target.value+' %'};
+  }
+}
+function setMode(m){
+  S.mode=m;S.running=false;$('bPlay').textContent='Start';
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.mode===m));
+  $('bInstant').style.display=m==='cycle'?'':'none';
+  document.querySelectorAll('[data-m]').forEach(e=>e.style.display=e.dataset.m.split(' ').includes(m)?'':'none');
+  syncTabs();
+  const soc=$('sSoc');if(m==='charge'){soc.value=10;soc.oninput()}else if(+soc.value<50){soc.value=90;soc.oninput()}
+  $('sSpd').value=m==='free'?1:(m==='cycle'?3:2);$('sSpd').oninput();
+  modeBox();resetSim();
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>setMode(t.dataset.mode));
+function setCfg(o){
+  const d={payload:0,grade:0,wind:0,aux:500,R:0.6};Object.assign(d,o);
+  [['sPay','payload'],['sGrade','grade'],['sWind','wind'],['sAux','aux'],['sR','R']].forEach(([s,k])=>{$(s).value=d[k];$(s).oninput()});
+  resetSim();S.running=true;$('bPlay').textContent='Pause';
+}
+function liveSet(v){S.live.vset=v;$('sSet').value=v;$('vSet').textContent=v+' km/h'}
+const SC=[
+ ['City: MIDC cycle',()=>{setMode('cycle');S.profile='midc';$('pSel').value='midc';setCfg({})}],
+ ['Cruise 120 km/h',()=>{setMode('live');setCfg({});liveSet(120)}],
+ ['Steep climb 10 % at 60',()=>{setMode('live');setCfg({grade:10});liveSet(60)}],
+ ['Long descent −8 % (regen)',()=>{setMode('live');setCfg({grade:-8});liveSet(60)}],
+ ['Stop-and-go city (regen)',()=>{setMode('cycle');S.profile='stopgo';$('pSel').value='stopgo';setCfg({})}],
+ ['Full load, A/C, headwind',()=>{setMode('live');setCfg({payload:400,aux:3000,wind:8});liveSet(100)}],
+ ['0–100 km/h launch',()=>{setMode('free');setCfg({});S.ctrl.thr=1;$('sThr').value=100;$('sThr').oninput({target:$('sThr')})}],
+ ['Fast charge 150 kW',()=>{setMode('charge');setCfg({})}]
+];
+function buildScen(){const b=$('scen');SC.forEach(s=>{const e=document.createElement('button');e.className='btn alt';e.textContent=s[0];e.onclick=s[1];b.appendChild(e)})}
+window.addEventListener('keydown',e=>{if(S.mode!=='free')return;const k=e.key.toLowerCase();if(k==='w'||k==='arrowup'){S.keys.up=true;e.preventDefault()}if(k==='s'||k==='arrowdown'){S.keys.dn=true;e.preventDefault()}});
+window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='arrowup')S.keys.up=false;if(k==='s'||k==='arrowdown')S.keys.dn=false});
+
+/* ================= ANIMATED DIGITAL-TWIN SCENE ================= */
+const SCN={t:0,wheel:0,rotor:0,scroll:0,flow:0,pulse:0,tilt:0,pitch:0,Psm:0,Ism:0,xray:true,night:false,wind:[],cloud:0,tw:0,brk:0,reg:0,heat:0,bob:0,mot:0};
+$('bX').onclick=()=>{SCN.xray=!SCN.xray;$('bX').classList.toggle('on',SCN.xray)};
+$('bN').onclick=()=>{SCN.night=!SCN.night;$('bN').classList.toggle('on',SCN.night)};
+const hash=(n)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function socColor(f){return f>0.5?'#46d18c':(f>0.2?'#f2a541':'#e0533d')}
+function layer(W,base,sp,margin,fn){const k0=Math.floor((base-margin)/sp),k1=Math.ceil((base+W+margin)/sp);for(let k=k0;k<=k1;k++)fn(k*sp-base,k)}
+function ridge(g,W,H,base,amp,yb,col,seed,wl){
+  g.fillStyle=col;g.beginPath();g.moveTo(0,H);
+  for(let x=0;x<=W+8;x+=8){const u=(x+base)/wl;const y=yb-amp*(0.55*Math.sin(u+seed)+0.3*Math.sin(2.3*u+seed*2)+0.15*Math.sin(5.1*u+seed*3));g.lineTo(x,y)}
+  g.lineTo(W,H);g.closePath();g.fill();
+}
+function arcGauge(g,cx,cy,r,v0,v1,val,label,unit,col,fmt,zero){
+  const a0=Math.PI*0.78,a1=Math.PI*2.22,f=Math.max(0,Math.min(1,(val-v0)/(v1-v0)));
+  g.lineWidth=9;g.lineCap='round';g.strokeStyle='rgba(255,255,255,.15)';g.beginPath();g.arc(cx,cy,r,a0,a1);g.stroke();
+  const z=zero!=null?(zero-v0)/(v1-v0):0,az=a0+(a1-a0)*z;
+  g.strokeStyle=col;g.beginPath();g.arc(cx,cy,r,Math.min(az,a0+(a1-a0)*f),Math.max(az,a0+(a1-a0)*f));g.stroke();
+  const an=a0+(a1-a0)*f;g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(cx+Math.cos(an)*(r-14),cy+Math.sin(an)*(r-14));g.lineTo(cx+Math.cos(an)*(r+5),cy+Math.sin(an)*(r+5));g.stroke();
+  g.textAlign='center';g.fillStyle='#fff';g.font='700 30px Cambria,Georgia,serif';g.fillText(fmt(val),cx,cy+8);
+  g.font='600 12px Calibri,sans-serif';g.fillStyle='#a9cfc9';g.fillText(unit,cx,cy+26);g.fillText(label,cx,cy-r-8);
+}
+function chip(g,x,y,txt,col){g.font='600 12.5px Calibri,sans-serif';const w=g.measureText(txt).width+16;g.fillStyle=col||'rgba(11,59,64,.7)';rr(g,x,y,w,22,11);g.fill();g.fillStyle='#fff';g.textAlign='left';g.fillText(txt,x+8,y+15);return w+6}
+
+function carBody(g){
+  g.beginPath();g.moveTo(-2.40,0.30);
+  g.bezierCurveTo(-2.46,0.40,-2.46,0.55,-2.45,0.62);
+  g.bezierCurveTo(-2.44,0.80,-2.25,0.92,-2.05,0.95);
+  g.bezierCurveTo(-1.70,1.00,-1.35,1.34,-0.95,1.40);
+  g.bezierCurveTo(-0.70,1.47,-0.30,1.50,0.15,1.48);
+  g.bezierCurveTo(0.55,1.46,0.85,1.15,1.00,1.00);
+  g.bezierCurveTo(1.50,0.97,1.95,0.92,2.30,0.78);
+  g.bezierCurveTo(2.40,0.74,2.45,0.62,2.43,0.52);
+  g.bezierCurveTo(2.42,0.42,2.40,0.34,2.36,0.28);
+  g.lineTo(-2.34,0.28);g.closePath();
+}
+function windows(g){
+  g.beginPath();g.moveTo(-1.55,1.03);g.bezierCurveTo(-1.35,1.20,-1.12,1.33,-0.92,1.36);g.lineTo(-0.10,1.41);g.lineTo(-0.10,1.03);g.closePath();
+  g.moveTo(0.02,1.03);g.lineTo(0.02,1.41);g.bezierCurveTo(0.40,1.40,0.70,1.18,0.90,1.03);g.closePath();
+}
+function wheel(g,cx,R,ang,blur,brk,reg,rot){
+  g.save();g.translate(cx,R);
+  // arch
+  // tyre
+  g.fillStyle='#14181b';g.beginPath();g.arc(0,0,R,0,7);g.fill();
+  g.strokeStyle='#2b3236';g.lineWidth=0.02;g.beginPath();g.arc(0,0,R*0.96,0,7);g.stroke();
+  // brake disc glow
+  const hg=Math.min(1,brk);
+  g.fillStyle=`rgba(${100+155*hg|0},${100-30*hg|0},${100-60*hg|0},1)`;g.beginPath();g.arc(0,0,R*0.62,0,7);g.fill();
+  if(hg>0.05){g.fillStyle=`rgba(255,140,40,${0.7*hg})`;g.shadowColor='#ff8c28';g.shadowBlur=18*hg*0.05;g.beginPath();g.arc(0,0,R*0.62,0,7);g.fill();g.shadowBlur=0}
+  // rim
+  g.fillStyle='#cfd8da';g.beginPath();g.arc(0,0,R*0.72,0,7);g.fill();
+  g.fillStyle='#8da0a4';g.beginPath();g.arc(0,0,R*0.62,0,7);g.fill();
+  g.save();g.rotate(ang);
+  g.globalAlpha=1-blur*0.85;g.fillStyle='#e7eef0';
+  for(let i=0;i<5;i++){g.rotate(Math.PI*2/5);g.beginPath();g.moveTo(-R*0.07,0);g.lineTo(R*0.07,0);g.lineTo(R*0.045,-R*0.6);g.lineTo(-R*0.045,-R*0.6);g.closePath();g.fill()}
+  g.globalAlpha=1;g.restore();
+  g.fillStyle='#4a5a5e';g.beginPath();g.arc(0,0,R*0.14,0,7);g.fill();
+  if(reg>0.05){g.strokeStyle=`rgba(79,195,255,${0.5+0.5*Math.sin(rot*6)})`;g.lineWidth=0.035;g.beginPath();g.arc(0,0,R*1.08,0,7);g.stroke()}
+  g.restore();
+}
+function cablePath(g,pts){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]))}
+function flowCable(g,pts,power,dir,col,W){
+  const mag=Math.min(1,Math.abs(power)/150000);
+  g.lineCap='round';g.lineJoin='round';
+  g.strokeStyle='rgba(20,40,45,.9)';g.lineWidth=0.05;cablePath(g,pts);g.stroke();
+  if(Math.abs(power)<300)return;
+  g.setLineDash([0.07,0.13]);g.lineDashOffset=-dir*SCN.flow;g.strokeStyle=col;g.lineWidth=0.035+0.05*mag;
+  g.shadowColor=col;g.shadowBlur=0.12*(0.3+mag)*0+0;cablePath(g,pts);g.stroke();g.setLineDash([]);
+}
+
+function drawScene(now){
+  const cv=$('scene');if(!cv||!S.cur)return;
+  const {x:g,w:W,h:H}=fit(cv);
+  const dt=Math.min(0.05,Math.max(0.001,(now-SCN.t)/1000));SCN.t=now;
+  const c=S.cur,p=c.pt,b=c.b,cfg=S.cfg,v=S.v,kmh=v*3.6,chg=S.mode==='charge';
+  const night=SCN.night,xr=SCN.xray;
+  // smoothing
+  const k=Math.min(1,dt*7);
+  SCN.Psm+=(p.Pbat-SCN.Psm)*k;SCN.Ism+=(b.I-SCN.Ism)*k;
+  const th=chg?0:Math.max(-0.45,Math.min(0.45,Math.atan(cfg.grade/100)*1.5));SCN.tilt+=(th-SCN.tilt)*Math.min(1,dt*3);
+  const acc=(c.a||0);SCN.pitch+=(Math.max(-0.045,Math.min(0.045,-acc*0.013))-SCN.pitch)*Math.min(1,dt*5);
+  const brkNow=!chg&&(p.Fw<-150||(S.mode==='free'&&(c.brk||0)>0.05));SCN.brk+=((brkNow?1:0)-SCN.brk)*Math.min(1,dt*10);
+  const regNow=!chg&&p.Pdc<-500&&p.Pw<0;SCN.reg+=((regNow?1:0)-SCN.reg)*Math.min(1,dt*6);
+  const pfr=p.Pfric?Math.min(1,-p.Pfric/20000):0;
+  SCN.heat+=(Math.min(1,(S.temp-cfg.T0)/12+b.Pheat/9000)-SCN.heat)*Math.min(1,dt*2);
+  // motion
+  const pxm=Math.min(W*0.56,830)/4.9,s=pxm;
+  SCN.scroll+=v*dt*pxm*0.42;
+  const wdeg=v/PAR.r;const wvis=Math.min(wdeg,15);SCN.wheel+=wvis*dt;const blur=Math.max(0,Math.min(1,(wdeg-8)/14));
+  const rpm=p.n/60*2*Math.PI;SCN.rotor+=Math.min(rpm,16)*dt;
+  SCN.flow+=dt*(0.12+Math.min(1,Math.abs(SCN.Psm)/120000)*0.9);
+  SCN.pulse+=dt;SCN.cloud+=dt*8;
+  const cx=W*0.5,gy=H*0.67;
+  // ---------- sky ----------
+  let sk=g.createLinearGradient(0,0,0,H*0.7);
+  if(night){sk.addColorStop(0,'#040a18');sk.addColorStop(1,'#16335c')}else{sk.addColorStop(0,'#7cc7df');sk.addColorStop(1,'#e4f3ef')}
+  g.fillStyle=sk;g.fillRect(0,0,W,H);
+  if(night){g.fillStyle='#fff';for(let i=0;i<70;i++){const x=hash(i)*W,y=hash(i+99)*H*0.5;g.globalAlpha=0.4+0.6*hash(i+7)*(0.6+0.4*Math.sin(SCN.pulse*2+i));g.fillRect(x,y,1.6,1.6)}g.globalAlpha=1;g.fillStyle='#f3f1d8';g.beginPath();g.arc(W*0.82,H*0.16,22,0,7);g.fill()}
+  else{g.fillStyle='rgba(255,236,170,.95)';g.beginPath();g.arc(W*0.82,H*0.17,30,0,7);g.fill();g.fillStyle='rgba(255,236,170,.25)';g.beginPath();g.arc(W*0.82,H*0.17,52,0,7);g.fill();
+    g.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<4;i++){const x=((i*W*0.33-SCN.cloud*(0.6+i*0.15)-SCN.scroll*0.01)%(W*1.4)+W*1.4)%(W*1.4)-W*0.2,y=H*(0.1+0.07*i);g.beginPath();g.ellipse(x,y,60,14,0,0,7);g.ellipse(x+34,y-9,40,13,0,0,7);g.ellipse(x-30,y-4,34,11,0,0,7);g.fill()}}
+  const yoff=SCN.tilt*160;
+  ridge(g,W,H,SCN.scroll*0.03,70,gy-95+yoff,night?'#10264a':'#9ec9d0',1.3,260);
+  ridge(g,W,H,SCN.scroll*0.07,48,gy-45+yoff,night?'#0c2a3d':'#5fa6a0',4.1,180);
+  ridge(g,W,H,SCN.scroll*0.15,26,gy-8+yoff*0.8,night?'#0a2a2a':'#2f8b72',2.2,120);
+  // ---------- rotated world ----------
+  g.save();g.translate(cx,gy);g.rotate(-SCN.tilt);
+  // ground
+  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,night?'#13201f':'#3e8c64');gr.addColorStop(1,night?'#0a1514':'#25624a');
+  g.fillStyle=gr;g.fillRect(-W*2,-4,W*4,H*2);
+  // trees and posts behind road
+  layer(W*1.8,SCN.scroll*0.7+cx*0.3,210,300,(x,i)=>{
+    const h=hash(i),xx=x-cx*0.3-W*0.4,ht=60+h*70;
+    g.fillStyle=night?'#071a14':'#1f6b4c';g.beginPath();g.moveTo(xx,-4);g.lineTo(xx-22-h*14,-4);g.lineTo(xx-4,-ht);g.lineTo(xx+4,-ht);g.lineTo(xx+22+h*14,-4);g.closePath();g.fill();
+    g.fillStyle=night?'#2a1c14':'#5b3d28';g.fillRect(xx-3,-10,6,10);
+  });
+  // road
+  const rd=g.createLinearGradient(0,0,0,74);rd.addColorStop(0,night?'#2a3338':'#4c565b');rd.addColorStop(1,night?'#1a2125':'#394247');
+  g.fillStyle=rd;g.fillRect(-W*2,0,W*4,74);
+  g.fillStyle=night?'#5a6a70':'#c9d3d5';g.fillRect(-W*2,0,W*4,3);
+  // lane dashes
+  g.fillStyle=night?'#cfc9a0':'#f3e9b0';
+  layer(W*2,SCN.scroll,90,200,(x)=>{g.fillRect(x-W*0.5,47,46,4)});
+  g.fillStyle=night?'#9ab':'#fff';g.fillRect(-W*2,70,W*4,3);
+  // lamp posts
+  layer(W*1.8,SCN.scroll*0.95,420,300,(x,i)=>{const xx=x-W*0.5;
+    g.fillStyle=night?'#1b2a30':'#6b7f83';g.fillRect(xx-2,-95,4,95);g.fillRect(xx-2,-95,26,3);
+    if(night){const lg=g.createRadialGradient(xx+22,-90,2,xx+22,-70,70);lg.addColorStop(0,'rgba(255,235,160,.85)');lg.addColorStop(1,'rgba(255,235,160,0)');g.fillStyle=lg;g.beginPath();g.arc(xx+22,-70,70,0,7);g.fill()}else{g.fillStyle='#f2a541';g.fillRect(xx+18,-93,8,4)}});
+  // foreground bushes
+  layer(W*2,SCN.scroll*1.5,260,300,(x,i)=>{const h=hash(i+500),xx=x-W*0.5,r=18+h*18;g.fillStyle=night?'#06130f':'#2a7b54';g.beginPath();g.arc(xx,92+h*14,r,Math.PI,0);g.fill();g.fillStyle=night?'#0a1d17':'#2f8a5e';g.beginPath();g.arc(xx+r*0.8,94+h*14,r*0.7,Math.PI,0);g.fill()});
+  // grade sign
+  if(Math.abs(cfg.grade)>=1&&!chg){const sx=-cx*0.62,sy=-70;g.fillStyle='#6b7f83';g.fillRect(sx-2,sy,4,70);g.fillStyle='#f2a541';g.beginPath();g.moveTo(sx,sy-48);g.lineTo(sx+30,sy+2);g.lineTo(sx-30,sy+2);g.closePath();g.fill();g.fillStyle='#1b2b2f';g.font='700 15px Calibri';g.textAlign='center';g.fillText(Math.abs(cfg.grade)+'%',sx,sy-8);g.font='700 11px Calibri';g.fillText(cfg.grade>0?'UP':'DOWN',sx,sy-24)}
+  // charger
+  if(chg){const hx=-4.0*pxm;g.fillStyle='#e9f2f1';rr(g,hx-22,-150,44,150,8);g.fill();g.fillStyle='#14746f';g.fillRect(hx-16,-136,32,40);g.fillStyle='#f2a541';g.font='700 14px Calibri';g.textAlign='center';g.fillText(S.chg.P+' kW',hx,-110);g.fillStyle='#46d18c';g.beginPath();g.arc(hx,-80,5+2*Math.sin(SCN.pulse*5),0,7);g.fill();g.fillStyle='#14746f';g.font='700 11px Calibri';g.fillText('DC FAST',hx,-60)}
+  // ---------- car ----------
+  g.save();
+  const squat=(cfg.payload||0)/500*0.035;
+  g.translate(0,44);g.scale(s,-s);
+  g.translate(0,-squat);
+  // pitch about wheel centre
+  g.rotate(SCN.pitch);
+  // shadow
+  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,0.0,2.5,0.12,0,0,7);g.fill();
+  // rear then front wheel wells (dark) and wheels
+  const WR=PAR.r;
+  // body
+  carBody(g);
+  const bg=g.createLinearGradient(0,0.3,0,1.5);
+  if(xr){bg.addColorStop(0,'rgba(10,61,69,.55)');bg.addColorStop(1,'rgba(95,195,201,.28)');g.fillStyle=bg}else{bg.addColorStop(0,'#0a3d45');bg.addColorStop(0.55,'#1e8a94');bg.addColorStop(1,'#5fc3c9');g.fillStyle=bg}
+  g.fill();
+  g.strokeStyle=xr?'#8be6dc':'#06292e';g.lineWidth=0.022;g.stroke();
+  // body highlight line
+  if(!xr){g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=0.018;g.beginPath();g.moveTo(-2.3,0.72);g.bezierCurveTo(-1.2,0.80,0.8,0.84,2.25,0.7);g.stroke()}
+  // wheel arches
+  g.fillStyle='#0b1316';[-1.45,1.47].forEach(x=>{g.beginPath();g.arc(x,WR,WR+0.07,0,7);g.fill()});
+  const hot=pfr;
+  wheel(g,-1.45,WR,SCN.wheel,blur,hot,SCN.reg,SCN.pulse);wheel(g,1.47,WR,SCN.wheel,blur,hot,SCN.reg,SCN.pulse);
+  // windows
+  windows(g);g.fillStyle=xr?'rgba(150,230,225,.12)':(night?'rgba(160,200,215,.35)':'rgba(205,240,248,.85)');g.fill();g.strokeStyle=xr?'#8be6dc':'#06292e';g.lineWidth=0.015;g.stroke();
+  // passengers (payload)
+  const heads=Math.min(5,Math.round((cfg.payload||0)/75)+1);
+  g.fillStyle=xr?'rgba(255,255,255,.35)':'rgba(30,50,60,.75)';
+  [[0.45,1.19],[-0.55,1.22],[-1.05,1.2],[-1.45,1.13],[-0.8,1.24]].slice(0,Math.min(heads,4)).forEach(h=>{g.beginPath();g.arc(h[0],h[1],0.085,0,7);g.fill();g.fillRect(h[0]-0.06,h[1]-0.28,0.12,0.2)});
+  if((cfg.payload||0)>=250){g.fillStyle='#6b4a2a';g.fillRect(-1.55,1.43,0.9,0.12);g.fillRect(-1.45,1.55,0.6,0.1)}
+  // door line, handle, mirror
+  g.strokeStyle=xr?'rgba(139,230,220,.6)':'rgba(6,41,46,.55)';g.lineWidth=0.014;g.beginPath();g.moveTo(-0.08,1.03);g.lineTo(-0.08,0.30);g.moveTo(-1.05,1.0);g.lineTo(-1.1,0.30);g.stroke();
+  g.fillStyle=xr?'#8be6dc':'#06292e';g.fillRect(-0.35,0.93,0.16,0.03);g.fillRect(0.55,0.93,0.16,0.03);
+  // lights
+  const lg2=g.createLinearGradient(2.0,0.6,2.43,0.72);lg2.addColorStop(0,'#eaffff');lg2.addColorStop(1,'#a8f0ff');
+  g.fillStyle=lg2;g.beginPath();g.moveTo(2.12,0.78);g.lineTo(2.42,0.7);g.lineTo(2.40,0.62);g.lineTo(2.10,0.72);g.closePath();g.fill();
+  const tl=0.35+0.65*SCN.brk;g.fillStyle=`rgba(255,${50+20*(1-SCN.brk)|0},${50},${tl})`;g.beginPath();g.moveTo(-2.43,0.78);g.lineTo(-2.34,0.9);g.lineTo(-2.28,0.82);g.lineTo(-2.43,0.68);g.closePath();g.fill();
+  if(SCN.brk>0.1){g.fillStyle=`rgba(255,60,50,${0.35*SCN.brk})`;g.beginPath();g.arc(-2.6,0.78,0.5,0,7);g.fill()}
+  // ---------- X-RAY internals ----------
+  if(xr){
+    const soc=Math.max(0,Math.min(1,S.soc));
+    // battery pack
+    g.fillStyle='rgba(8,24,28,.92)';rr(g,-1.08,0.10,2.16,0.30,0.03);g.fill();
+    const N=43,cw=2.1/N;
+    for(let i=0;i<N;i++){
+      const x=-1.05+i*cw,fh=0.24*soc;
+      g.fillStyle='rgba(255,255,255,.07)';g.fillRect(x+0.004,0.13,cw-0.008,0.24);
+      g.fillStyle=socColor(soc);g.globalAlpha=0.55+0.25*Math.sin(SCN.pulse*3+i*0.35)*(Math.abs(SCN.Ism)>5?1:0.2);g.fillRect(x+0.004,0.13,cw-0.008,fh);g.globalAlpha=1;
+    }
+    if(SCN.heat>0.03){const hgp=g.createRadialGradient(0,0.25,0.1,0,0.25,1.4);hgp.addColorStop(0,`rgba(255,90,40,${0.55*SCN.heat})`);hgp.addColorStop(1,'rgba(255,90,40,0)');g.fillStyle=hgp;g.fillRect(-1.5,0,3,0.6)}
+    g.strokeStyle=SCN.heat>0.4?'#ff6a3d':'#8be6dc';g.lineWidth=0.02;rr(g,-1.08,0.10,2.16,0.30,0.03);g.stroke();
+    // motors
+    const trq=Math.min(1,Math.abs(p.T)/Math.max(c.te,50));
+    function motor(x,share,label){
+      const glow=Math.min(1,trq*1.2)*share*1.6;g.save();g.translate(x,0.35);
+      g.fillStyle=`rgba(${40+215*glow|0},${100-30*glow|0},${115-80*glow|0},0.97)`;g.shadowColor=glow>0.2?'#ff9a3c':'#5fe0d2';g.shadowBlur=0;g.beginPath();g.arc(0,0,0.205,0,7);g.fill();
+      g.strokeStyle='#cfe8e5';g.lineWidth=0.022;g.beginPath();g.arc(0,0,0.205,0,7);g.stroke();g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=0.012;g.beginPath();g.arc(0,0,0.145,0,7);g.stroke();
+      g.rotate(SCN.rotor*(label==='R'?1:-1));g.fillStyle='rgba(255,255,255,.85)';
+      for(let i=0;i<3;i++){g.rotate(Math.PI*2/3);g.beginPath();g.moveTo(0,0);g.lineTo(0.17,-0.04);g.lineTo(0.17,0.04);g.closePath();g.fill()}
+      g.restore();
+    }
+    motor(-1.45,0.59,'R');motor(1.47,0.41,'F');
+    // inverters
+    const li=Math.min(1,p.lossI/2500);
+    [[-1.22,-0.88],[0.92,1.26]].forEach(([x0,x1])=>{g.fillStyle=`rgb(${28+170*li|0},${60+30*(1-li)|0},${70-30*li|0})`;rr(g,x0,0.46,x1-x0,0.24,0.03);g.fill();g.strokeStyle='#8be6dc';g.lineWidth=0.015;rr(g,x0,0.46,x1-x0,0.24,0.03);g.stroke()});
+    // cables
+    const mot=!chg&&p.Pdc>0,dir=chg?-1:(p.Pdc>=0?1:-1);
+    const col=chg?'#ffd166':(p.Pdc>=0?'#7ff5c9':'#4fc3ff');
+    const Pc=chg?-p.Pbat:Math.abs(p.Pdc);
+    flowCable(g,[[-1.0,0.40],[-1.0,0.46]],Pc*0.59,dir,col);
+    flowCable(g,[[-1.22,0.58],[-1.45,0.58],[-1.45,0.55]],Pc*0.59,dir,col);
+    flowCable(g,[[1.0,0.40],[1.0,0.46]],Pc*0.41,dir,col);
+    flowCable(g,[[1.26,0.58],[1.47,0.58],[1.47,0.55]],Pc*0.41,dir,col);
+    flowCable(g,[[-1.05,0.40],[-1.05,0.43],[-0.5,0.43]],Pc*0.2,dir,col);
+    if(chg){flowCable(g,[[-3.9,0.75],[-2.9,0.75],[-2.3,0.75],[-2.3,0.55],[-1.9,0.55],[-1.9,0.26],[-1.08,0.26]],p.Pbat?-p.Pbat:0,-1,'#ffd166');g.fillStyle='#ffd166';g.beginPath();g.arc(-2.3,0.75,0.05,0,7);g.fill()}
+    // labels
+    g.save();const lab=(t,x,y)=>{g.save();g.translate(x,y);g.scale(1/s,-1/s);g.font='600 11px Calibri';g.fillStyle='#d6f3ef';g.textAlign='center';g.fillText(t,0,0);g.restore()};
+    lab('BATTERY  172S · 138 Ah',0,0.015);lab('REAR PMSM',-1.45,-0.08);lab('FRONT MOTOR',1.47,-0.08);lab('INVERTER',-1.05,0.74);lab('INVERTER',1.09,0.74);g.restore();
+  }
+  // wheels on top
+  // headlight beam at night
+  if(night){g.globalCompositeOperation='lighter';const bm=g.createLinearGradient(2.4,0.7,6,0.2);bm.addColorStop(0,'rgba(255,245,200,.55)');bm.addColorStop(1,'rgba(255,245,200,0)');g.fillStyle=bm;g.beginPath();g.moveTo(2.4,0.75);g.lineTo(7,1.1);g.lineTo(7,-0.2);g.lineTo(2.4,0.62);g.closePath();g.fill();g.globalCompositeOperation='source-over'}
+  g.restore();
+  // ---------- wind streaks ----------
+  const vr=v+(cfg.wind||0),rate=Math.min(60,Math.abs(vr)*1.6);
+  if(Math.random()<rate*dt&&Math.abs(vr)>1)SCN.wind.push({x:vr>0?W*0.9:-W*0.1,y:-(20+Math.random()*190),l:30+Math.random()*60,sp:0.9+Math.random()*0.5,a:0.2+Math.random()*0.35});
+  g.lineCap='round';
+  SCN.wind=SCN.wind.filter(w=>{w.x+=(vr>0?-1:1)*Math.abs(vr)*pxm*0.5*w.sp*dt-cx*0*dt;return w.x>-W*0.6&&w.x<W*1.2});
+  SCN.wind.forEach(w=>{const xx=w.x-cx;g.strokeStyle=`rgba(255,255,255,${w.a*(night?0.5:0.8)})`;g.lineWidth=2;g.beginPath();g.moveTo(xx,w.y);g.lineTo(xx+(vr>0?w.l:-w.l),w.y);g.stroke()});
+  g.restore();
+  // night overlay
+  if(night){g.fillStyle='rgba(4,10,30,.18)';g.fillRect(0,0,W,H)}
+  // ---------- HUD ----------
+  g.fillStyle='rgba(8,32,36,.62)';rr(g,12,12,250,176,16);g.fill();rr(g,W-262,12,250,176,16);g.fill();
+  arcGauge(g,87,108,52,0,200,kmh,'SPEED','km/h',C.teal2,v=>v.toFixed(0));
+  g.textAlign='left';g.fillStyle='#a9cfc9';g.font='600 12px Calibri';g.fillText('MOTOR',160,58);g.fillStyle='#fff';g.font='700 18px Calibri';g.fillText(Math.round(p.n)+' rpm',160,78);
+  g.fillStyle='#a9cfc9';g.font='600 12px Calibri';g.fillText('TORQUE',160,102);g.fillStyle='#fff';g.font='700 18px Calibri';g.fillText(p.T.toFixed(0)+' N·m',160,122);
+  g.fillStyle='#a9cfc9';g.font='600 12px Calibri';g.fillText('WHEEL FORCE',160,146);g.fillStyle='#fff';g.font='700 18px Calibri';g.fillText(Math.round(p.Fw)+' N',160,166);
+  const kwv=SCN.Psm/1000;
+  arcGauge(g,W-187,108,52,-100,400,kwv,'BATTERY POWER','kW',kwv<0?'#4fc3ff':'#f2a541',v=>v.toFixed(0),0);
+  g.textAlign='left';g.fillStyle='#a9cfc9';g.font='600 12px Calibri';g.fillText('CURRENT',W-110,58);g.fillStyle=Math.abs(SCN.Ism)>200?'#ff8a6a':'#fff';g.font='700 18px Calibri';g.fillText(SCN.Ism.toFixed(0)+' A',W-110,78);
+  g.fillStyle='#a9cfc9';g.font='600 12px Calibri';g.fillText('PACK VOLTAGE',W-110,102);g.fillStyle='#fff';g.font='700 18px Calibri';g.fillText(b.V.toFixed(0)+' V',W-110,122);
+  g.fillStyle='#a9cfc9';g.font='600 12px Calibri';g.fillText('CELL',W-110,146);g.fillStyle='#fff';g.font='700 18px Calibri';g.fillText(b.Vcell.toFixed(2)+' V',W-110,166);
+  // bottom status bar
+  const m=metrics(),by=H-44;g.fillStyle='rgba(8,32,36,.62)';rr(g,12,by,W-24-190,34,12);g.fill();
+  const soc=Math.max(0,Math.min(1,S.soc));g.fillStyle='rgba(255,255,255,.15)';rr(g,24,by+10,200,14,7);g.fill();g.fillStyle=socColor(soc);rr(g,24,by+10,Math.max(6,200*soc),14,7);g.fill();
+  g.fillStyle='#fff';g.font='700 14px Calibri';g.textAlign='left';g.fillText('SoC '+(soc*100).toFixed(1)+' %',236,by+22);
+  const rtxt=chg?'charging':(isNaN(m.rem)?'range –':(isFinite(m.rem)?'range '+m.rem.toFixed(0)+' km':'range ∞'));g.fillText(rtxt,345,by+22);
+  let x=470;const ch=[];
+  ch.push(['grade '+(cfg.grade>0?'+':'')+cfg.grade+' %']);ch.push(['wind '+cfg.wind+' m/s']);if(cfg.payload)ch.push(['+'+cfg.payload+' kg']);ch.push(['aux '+(cfg.aux/1000).toFixed(1)+' kW']);ch.push(['R '+cfg.R.toFixed(2)]);
+  ch.forEach(cc=>{x+=chip(g,x,by+6,cc[0])});
+  // state badges
+  let bx=W-262;
+  if(SCN.reg>0.3){g.fillStyle='rgba(79,195,255,.9)';rr(g,W-250,196,238,30,15);g.fill();g.fillStyle='#04202e';g.font='700 14px Calibri';g.textAlign='center';g.fillText('REGEN  +'+Math.max(0,-p.Pdc/1000).toFixed(1)+' kW to battery',W-131,216)}
+  else if(chg){g.fillStyle='rgba(255,209,102,.95)';rr(g,W-250,196,238,30,15);g.fill();g.fillStyle='#2a1d00';g.font='700 14px Calibri';g.textAlign='center';g.fillText('CHARGING  '+(-p.Pbat/1000).toFixed(0)+' kW',W-131,216)}
+  else if(p.Pbat>500){g.fillStyle='rgba(242,165,65,.95)';rr(g,W-250,196,238,30,15);g.fill();g.fillStyle='#2a1d00';g.font='700 14px Calibri';g.textAlign='center';g.fillText('DRIVING  '+(p.Pbat/1000).toFixed(1)+' kW',W-131,216)}
+  if(pfr>0.15){g.fillStyle='rgba(255,140,40,.92)';rr(g,12,196,200,28,14);g.fill();g.fillStyle='#2a1500';g.font='700 13px Calibri';g.textAlign='center';g.fillText('FRICTION BRAKES '+(-p.Pfric/1000).toFixed(1)+' kW',112,215)}
+  if(Math.abs(b.I)>200){g.fillStyle='rgba(224,83,61,.95)';rr(g,W/2-130,12,260,28,14);g.fill();g.fillStyle='#fff';g.font='700 13px Calibri';g.textAlign='center';g.fillText('CELL CURRENT ABOVE 200 A RATING',W/2,31)}
+  if(p.n>=PAR.nmax*0.985){g.fillStyle='rgba(224,83,61,.95)';rr(g,W/2-100,44,200,26,13);g.fill();g.fillStyle='#fff';g.font='700 12.5px Calibri';g.textAlign='center';g.fillText('16 000 rpm LIMIT',W/2,62)}
+}
+function sceneLoop(now){try{drawScene(now)}catch(e){if(!window.__sceneErr){window.__sceneErr=1;const d=document.createElement('pre');d.id='jserr';d.textContent='SCENE ERROR: '+e.message+' '+(e.stack||'').split('\n')[1];document.body.appendChild(d)}}requestAnimationFrame(sceneLoop)}
+requestAnimationFrame(sceneLoop);
+
+/* ---------- main loop ---------- */
+let lastT=performance.now(),lastDraw=0;
+function loop(now){
+  const dtR=Math.min(0.1,(now-lastT)/1000);lastT=now;
+  if(S.mode==='free'){
+    const k=S.keys;let thr=S.ctrl.thr,brk=S.ctrl.brk,touch=false;
+    if(k.up){thr=Math.min(1,thr+dtR*1.2);brk=0;touch=true;if(S.ctrl.cruise){S.ctrl.cruise=false;$('cCru').checked=false}}
+    if(k.dn){brk=Math.min(1,brk+dtR*2);thr=0;touch=true}
+    if(!k.up&&!k.dn&&S.keysActive){thr=Math.max(0,thr-dtR*1.5);brk=Math.max(0,brk-dtR*2.5);touch=true;if(thr===0&&brk===0)S.keysActive=false}
+    if(k.up||k.dn)S.keysActive=true;
+    if(touch){S.ctrl.thr=thr;S.ctrl.brk=brk;const a=$('sThr'),b=$('sBrk');if(a){a.value=thr*100;b.value=brk*100;$('vThr').textContent=Math.round(thr*100)+' %';$('vBrk').textContent=Math.round(brk*100)+' %'}}
+  }
+  if(S.running){
+    const sp=S.speeds[S.speedIdx],sim=dtR*sp;
+    if(S.mode==='cycle'){S.accum+=sim;while(S.accum>=1&&S.running){S.accum-=1;stepCycle()}}
+    else if(S.mode==='charge'){S.accum+=sim;while(S.accum>=1&&S.running){S.accum-=1;stepCharge(1);record()}}
+    else{const n=Math.max(1,Math.round(sim/0.05)),dt=sim/n;for(let i=0;i<n&&S.running;i++)(S.mode==='live'?stepLive:stepFree)(dt);record()}
+    if(!S.running)$('bPlay').textContent=S.done?'Restart':'Start';
+  }
+  if(now-lastDraw>90){lastDraw=now;render()}
+  requestAnimationFrame(loop);
+}
+S.gtab='Vehicle and motor';buildFlow();buildTiles();buildCharts();buildScen();bindSliders();validate();dataSheet();
+setMode('live');badge();
+(function(){const h=location.hash,m=h.match(/s=(\d)/),sv=h.match(/v=(\d)/);
+  SC[m?+m[1]:1][1]();if(sv){$('sSpd').value=+sv[1];$('sSpd').oninput()}
+  if(/solid/.test(h))$('bX').click();if(/night/.test(h))$('bN').click();const tb=h.match(/tab=(\d)/);if(tb){S.gtab=GROUPS[+tb[1]];syncTabs()}
+  const f=h.match(/ff=(\d+)/);if(f){const n=+f[1];for(let i=0;i<n&&S.running;i++){if(S.mode==='cycle')stepCycle();else if(S.mode==='charge')stepCharge(1);else if(S.mode==='live')stepLive(0.05);else stepFree(0.05);if(i%20===0)record()}record();render()}})();
+requestAnimationFrame(loop);
+window.addEventListener('resize',render);
+window.__twinReady=true;
+</script>
+</body>
+</html>
